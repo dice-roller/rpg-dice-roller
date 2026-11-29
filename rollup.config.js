@@ -4,8 +4,6 @@ import { nodeResolve } from "@rollup/plugin-node-resolve";
 import terser from "@rollup/plugin-terser";
 import typescript from "@rollup/plugin-typescript";
 
-const production = !process.env.BUILD || process.env.BUILD === "prod";
-
 const inputPath = "src/index.ts";
 const outputPath = (format, minify = false) =>
   `dist/${format}/bundle${minify ? ".min" : ""}.js`;
@@ -14,9 +12,9 @@ const packageName = "rpgDiceRoller";
 /**
  * Returns the list of common plugins.
  *
- * @param {boolean} [isProduction=false]
+ * @param {boolean} [minify=false]
  */
-const plugins = (isProduction = false) => [
+const plugins = (minify = false) => [
   // compile TypeScript (type errors fail the build)
   typescript({
     tsconfig: "./tsconfig.json",
@@ -28,8 +26,8 @@ const plugins = (isProduction = false) => [
   nodeResolve(),
   // handle commonJS modules
   commonjs(),
-  // minify for production
-  isProduction ? terser({ keep_classnames: true }) : null,
+  // minify the bundle
+  minify ? terser({ keep_classnames: true }) : null,
   license({
     banner: {
       content: {
@@ -44,21 +42,20 @@ export default [
   {
     input: inputPath,
     output: {
-      file: outputPath("esm", production),
+      file: outputPath("esm"),
       format: "esm",
     },
-    plugins: plugins(production),
+    plugins: plugins(),
     external: [/^pure-rand(\/.*)?$/],
   },
-  // UMD: self-contained, with runtime dependencies bundled
   {
     input: inputPath,
     output: {
-      file: outputPath("umd", production),
+      file: outputPath("umd", true),
       format: "umd",
       name: packageName,
       exports: "named",
     },
-    plugins: plugins(production),
+    plugins: plugins(true),
   },
 ];

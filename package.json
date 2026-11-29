@@ -7,7 +7,6 @@
   "type": "module",
   "main": "./dist/esm/bundle.js",
   "module": "./dist/esm/bundle.js",
-  "browser": "./dist/umd/bundle.js",
   "exports": {
     ".": {
       "import": {
@@ -16,18 +15,28 @@
       },
       "require": {
         "types": "./dist/types/index.d.cts",
-        "default": "./dist/umd/bundle.js"
+        "default": "./dist/umd/bundle.min.js"
       }
     },
     "./dist/umd/bundle.js": {
       "types": "./dist/types/index.d.cts",
-      "require": "./dist/umd/bundle.js"
+      "require": "./dist/umd/bundle.min.js"
+    },
+    "./dist/umd/bundle.min.js": {
+      "types": "./dist/types/index.d.cts",
+      "require": "./dist/umd/bundle.min.js"
     },
     "./src/": "./src/",
     "./types/": "./dist/types/",
     "./package.json": "./package.json"
   },
   "types": "./dist/types/index.d.ts",
+  "files": [
+    "dist/esm/bundle.js",
+    "dist/umd/bundle.min.js",
+    "dist/umd/package.json",
+    "dist/types/"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/dice-roller/rpg-dice-roller.git"
@@ -83,17 +92,14 @@
   "engines": {
     "node": ">=22"
   },
-  "//typescript": "TypeScript is pinned to 6.0.x because ts-jest (<7) and typescript-eslint (<6.1) do not support TypeScript 7 yet.",
   "scripts": {
-    "build": "npm run build:dev && npm run build:prod && npm run build:definitions",
+    "build": "npm run build:prepare && rollup -c && npm run build:definitions",
     "build:prepare": "npm run build:grammars && npm run typecheck && npm run lint",
     "build:definitions": "rm -rf dist/types/ && npm run build:grammars && tsc -p definitions.tsconfig.json && cp ./dist/types/index.d.ts ./dist/types/index.d.cts",
-    "build:dev": "npm run build:prepare && rollup -c --environment BUILD:dev",
     "build:grammars": "peggy -c ./peggy.config.cjs",
-    "build:prod": "npm run build:prepare && rollup -c --environment BUILD:prod",
     "docs:build": "npm run build:grammars && typedoc",
     "docs:watch": "npm run docs:build -- --watch",
-    "watch": "npm run build:dev -- -w",
+    "watch": "npm run build:prepare && rollup -c -w",
     "format": "prettier --write .",
     "lint": "eslint . && prettier --check .",
     "lint:fix": "eslint --fix . && prettier --write .",
