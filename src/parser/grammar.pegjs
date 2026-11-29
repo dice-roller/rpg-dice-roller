@@ -3,7 +3,7 @@
 //
 // Emits the plain-data AST from `src/ast/nodes.ts`, using the creators in `src/ast/factory.ts`.
 //
-// Precedence (lowest to highest) matches mathjs:
+// Precedence (lowest to highest):
 //   Comparison      = != <> < > <= >= (non-associative)
 //   Additive        + -          left-associative
 //   Multiplicative  * / %        left-associative

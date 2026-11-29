@@ -1,149 +1,82 @@
 /**
- * The maths used by the evaluator: a lookup table onto a private, tree-shaken mathjs instance.
+ * The maths used by the evaluator, operating on native JavaScript numbers.
  *
- * Only the functions listed here are bundled, and the global mathjs config is never changed. The
- * results match v5's `mathjs.evaluate()`, e.g. floored modulo (`5 % -3 = -1`), `round()` half away
- * from zero (`round(-2.5) = -3`) and `floor()` / `ceil()` snapping near-integers.
- *
- * `predictable: true` makes mathjs return `NaN` instead of complex numbers (`sqrt(-4)`, `log(-1)`),
- * which is thrown as an `EvaluationError`. `Infinity` (e.g. `1/0`) is a valid result.
- *
- * Operator precedence is handled by the grammar, not here.
+ * Operator precedence is handled by the grammar. Non-real results (NaN) throw an
+ * EvaluationError, while positive and negative Infinity are valid results.
  */
-import {
-  absDependencies,
-  addDependencies,
-  ceilDependencies,
-  cosDependencies,
-  create,
-  divideDependencies,
-  expDependencies,
-  floorDependencies,
-  logDependencies,
-  maxDependencies,
-  minDependencies,
-  modDependencies,
-  multiplyDependencies,
-  powDependencies,
-  roundDependencies,
-  signDependencies,
-  sinDependencies,
-  sqrtDependencies,
-  subtractDependencies,
-  tanDependencies,
-  unaryMinusDependencies,
-  fixDependencies,
-} from "mathjs";
 import type { BinaryOperator, MathFunctionName } from "../ast/nodes.js";
 import { EvaluationError } from "../errors/EvaluationError.js";
-
-const math = create(
-  {
-    absDependencies,
-    addDependencies,
-    ceilDependencies,
-    cosDependencies,
-    divideDependencies,
-    expDependencies,
-    fixDependencies,
-    floorDependencies,
-    logDependencies,
-    maxDependencies,
-    minDependencies,
-    modDependencies,
-    multiplyDependencies,
-    powDependencies,
-    roundDependencies,
-    signDependencies,
-    sinDependencies,
-    sqrtDependencies,
-    subtractDependencies,
-    tanDependencies,
-    unaryMinusDependencies,
-  },
-  { predictable: true },
-);
 
 /** A maths function on plain numbers. */
 export type NumberFn = (...args: number[]) => number;
 
-/** The mathjs functions in the private instance. */
-type MathName =
-  | "abs"
-  | "add"
-  | "ceil"
-  | "cos"
-  | "divide"
-  | "exp"
-  | "fix"
-  | "floor"
-  | "log"
-  | "max"
-  | "min"
-  | "mod"
-  | "multiply"
-  | "pow"
-  | "round"
-  | "sign"
-  | "sin"
-  | "sqrt"
-  | "subtract"
-  | "tan"
-  | "unaryMinus";
+/** Wraps a maths function, rejecting results that are not real numbers. */
+function real(name: string, fn: NumberFn): NumberFn {
+  return (...args) => {
+    const value = fn(...args);
 
-/**
- * Calls a mathjs function, only accepting real-number results.
- *
- * mathjs's typed functions are overloaded for many types, so they are called as plain functions of
- * numbers here.
- */
-const real =
-  (name: MathName): NumberFn =>
-  (...args) => {
-    const value: unknown = (
-      math[name] as unknown as (...args: number[]) => unknown
-    )(...args);
-
-    if (typeof value !== "number" || Number.isNaN(value)) {
-      throw new EvaluationError(
-        `${name}(${args.join(", ")}) has no real result`,
-      );
+    if (Number.isNaN(value)) {
+      const expression = `${name}(${args.join(", ")})`;
+      throw new EvaluationError(`${expression} has no real result`);
     }
 
     return value;
   };
+}
+
+/**
+ * Floored modulo: unlike JavaScript's remainder, a non-zero result has the
+ * sign of the divisor. Zero and non-finite divisors are invalid.
+ */
+function mod(x: number, y: number): number {
+  if (!Number.isFinite(x) || !Number.isFinite(y) || y === 0) {
+    return NaN;
+  }
+
+  const remainder = x % y;
+
+  if (remainder === 0) {
+    return 0;
+  }
+
+  if (Math.sign(remainder) !== Math.sign(y)) {
+    return remainder + y;
+  }
+
+  return remainder;
+}
 
 /** The binary operators. */
 export const operators: Readonly<
   Record<BinaryOperator, (a: number, b: number) => number>
 > = Object.freeze({
-  "+": real("add"),
-  "-": real("subtract"),
-  "*": real("multiply"),
-  "/": real("divide"),
-  "%": real("mod"),
-  "^": real("pow"),
+  "+": real("add", (a, b) => a + b),
+  "-": real("subtract", (a, b) => a - b),
+  "*": real("multiply", (a, b) => a * b),
+  "/": real("divide", (a, b) => a / b),
+  "%": real("mod", mod),
+  "^": real("pow", Math.pow),
 });
 
 /** Unary minus. */
-export const negate: (x: number) => number = real("unaryMinus");
+export const negate: (x: number) => number = real("unaryMinus", (x) => -x);
 
 /** The maths functions. */
 export const functions: Readonly<Record<MathFunctionName, NumberFn>> =
   Object.freeze({
-    abs: real("abs"),
-    ceil: real("ceil"),
-    cos: real("cos"),
-    exp: real("exp"),
-    floor: real("floor"),
-    log: real("log"),
-    round: real("round"),
-    sign: real("sign"),
-    sin: real("sin"),
-    sqrt: real("sqrt"),
-    tan: real("tan"),
-    pow: real("pow"),
-    max: real("max"),
-    min: real("min"),
-    trunc: real("fix"),
+    abs: real("abs", Math.abs),
+    ceil: real("ceil", Math.ceil),
+    cos: real("cos", Math.cos),
+    exp: real("exp", Math.exp),
+    floor: real("floor", Math.floor),
+    log: real("log", Math.log),
+    round: real("round", Math.round),
+    sign: real("sign", Math.sign),
+    sin: real("sin", Math.sin),
+    sqrt: real("sqrt", Math.sqrt),
+    tan: real("tan", Math.tan),
+    pow: real("pow", Math.pow),
+    max: real("max", Math.max),
+    min: real("min", Math.min),
+    trunc: real("fix", Math.trunc),
   });

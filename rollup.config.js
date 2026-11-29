@@ -12,20 +12,6 @@ const outputPath = (format, minify = false) =>
 const packageName = "rpgDiceRoller";
 
 /**
- * Hides warnings about circular imports inside dependencies (e.g. mathjs), which we can't fix.
- */
-const onwarn = (warning, warn) => {
-  if (
-    warning.code === "CIRCULAR_DEPENDENCY" &&
-    warning.ids?.every((id) => id.includes("node_modules"))
-  ) {
-    return;
-  }
-
-  warn(warning);
-};
-
-/**
  * Returns the list of common plugins.
  *
  * @param {boolean} [isProduction=false]
@@ -62,10 +48,9 @@ export default [
       format: "esm",
     },
     plugins: plugins(production),
-    external: [/^mathjs(\/.*)?$/, /^pure-rand(\/.*)?$/],
-    onwarn,
+    external: [/^pure-rand(\/.*)?$/],
   },
-  // UMD: self-contained, with only the used parts of mathjs bundled
+  // UMD: self-contained, with runtime dependencies bundled
   {
     input: inputPath,
     output: {
@@ -75,6 +60,5 @@ export default [
       exports: "named",
     },
     plugins: plugins(production),
-    onwarn,
   },
 ];

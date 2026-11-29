@@ -78,7 +78,6 @@
     "typescript-eslint": "^8.72.1"
   },
   "dependencies": {
-    "mathjs": "^15.2.0",
     "pure-rand": "^7.0.1"
   },
   "engines": {
