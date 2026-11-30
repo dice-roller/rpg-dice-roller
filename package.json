@@ -5,6 +5,9 @@
   "version": "6.0.0-beta.9",
   "license": "MIT",
   "type": "module",
+  "sideEffects": [
+    "./dist/umd/bundle.min.js"
+  ],
   "main": "./dist/esm/bundle.js",
   "module": "./dist/esm/bundle.js",
   "exports": {
@@ -32,7 +35,7 @@
   },
   "types": "./dist/types/index.d.ts",
   "files": [
-    "dist/esm/bundle.js",
+    "dist/esm/",
     "dist/umd/bundle.min.js",
     "dist/umd/package.json",
     "dist/types/"
@@ -95,14 +98,14 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "npm run build:prepare && rollup -c && npm run build:definitions",
-    "build:analyze": "npm run build:prepare && rollup -c --environment ANALYZE:true",
+    "build": "npm run build:prepare && rm -rf dist/esm && rollup -c && npm run build:definitions",
+    "build:analyze": "npm run build:prepare && rm -rf bundle-analysis && rollup -c --environment ANALYZE:true",
     "build:prepare": "npm run build:grammars && npm run typecheck && npm run lint",
     "build:definitions": "rm -rf dist/types/ && npm run build:grammars && tsc -p definitions.tsconfig.json && cp ./dist/types/index.d.ts ./dist/types/index.d.cts",
     "build:grammars": "peggy -c ./peggy.config.cjs",
     "docs:build": "npm run build:grammars && typedoc",
     "docs:watch": "npm run docs:build -- --watch",
-    "watch": "npm run build:prepare && rollup -c -w",
+    "watch": "npm run build:prepare && rm -rf dist/esm && rollup -c -w",
     "format": "prettier --write .",
     "lint": "eslint . && prettier --check .",
     "lint:fix": "eslint --fix . && prettier --write .",

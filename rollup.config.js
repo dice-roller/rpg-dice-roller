@@ -9,9 +9,33 @@ import { minify as minifyJavaScript } from "terser";
 const analyze = process.env.ANALYZE === "true";
 const reportDir = "bundle-analysis";
 const inputPath = "src/index.ts";
+const outputDirectory = (format) => `${analyze ? reportDir : "dist"}/${format}`;
 const outputPath = (format, minify = false) =>
-  `${analyze ? reportDir : "dist"}/${format}/bundle${minify ? ".min" : ""}.js`;
+  `${outputDirectory(format)}/bundle${minify ? ".min" : ""}.js`;
 const packageName = "rpgDiceRoller";
+
+// The ESM entry point carries the full banner. Its internal modules are
+// distributed together with the package's LICENSE file.
+const licenseBanner = (entryOnly = false) => {
+  const plugin = license({
+    banner: {
+      content: {
+        file: "./banner.txt",
+      },
+    },
+  });
+
+  if (!entryOnly) return plugin;
+
+  return {
+    ...plugin,
+    renderChunk(code, chunk, options) {
+      return chunk.isEntry
+        ? plugin.renderChunk.call(this, code, chunk, options)
+        : null;
+    },
+  };
+};
 
 /**
  * Returns the list of common plugins.
@@ -34,13 +58,7 @@ const plugins = (minify = false) => [
   commonjs(),
   // minify the bundle
   minify ? terser({ ecma: 2022, toplevel: true, keep_classnames: true }) : null,
-  license({
-    banner: {
-      content: {
-        file: "./banner.txt",
-      },
-    },
-  }),
+  licenseBanner(!minify),
 ];
 
 // Generate reports only when explicitly requested. Use source maps for UMD
@@ -88,12 +106,15 @@ const minifyGrammar = () => ({
 });
 
 export default [
-  // ESM: runtime dependencies stay external, so consumers' bundlers can dedupe and tree-shake them
+  // ESM: retain module boundaries for consumer tree-shaking and keep dependencies external.
   {
     input: inputPath,
     output: {
-      file: outputPath("esm"),
+      dir: outputDirectory("esm"),
       format: "esm",
+      preserveModules: true,
+      preserveModulesRoot: "src",
+      entryFileNames: (chunk) => (chunk.isEntry ? "bundle.js" : "[name].js"),
     },
     plugins: [minifyGrammar(), ...plugins(), ...reports("esm")],
     external: [/^pure-rand(\/.*)?$/],
