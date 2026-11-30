@@ -4,6 +4,7 @@ import { nodeResolve } from "@rollup/plugin-node-resolve";
 import terser from "@rollup/plugin-terser";
 import typescript from "@rollup/plugin-typescript";
 import { visualizer } from "rollup-plugin-visualizer";
+import { minify as minifyJavaScript } from "terser";
 
 const analyze = process.env.ANALYZE === "true";
 const reportDir = "bundle-analysis";
@@ -65,6 +66,25 @@ const reports = (format) =>
       ]
     : [];
 
+// The generated Peggy parser is large and not intended for manual debugging.
+// Keep the handwritten ESM code readable and let Rollup handle the module imports.
+const minifyGrammar = () => ({
+  name: "minify-generated-grammar",
+  async transform(code, id) {
+    if (!id.endsWith("/src/parser/generated/grammar.js")) {
+      return null;
+    }
+
+    const result = await minifyJavaScript(code, {
+      module: true,
+      keep_classnames: true,
+      sourceMap: { asObject: true },
+    });
+
+    return { code: result.code, map: result.map };
+  },
+});
+
 export default [
   // ESM: runtime dependencies stay external, so consumers' bundlers can dedupe and tree-shake them
   {
@@ -73,7 +93,7 @@ export default [
       file: outputPath("esm"),
       format: "esm",
     },
-    plugins: [...plugins(), ...reports("esm")],
+    plugins: [minifyGrammar(), ...plugins(), ...reports("esm")],
     external: [/^pure-rand(\/.*)?$/],
   },
   {
