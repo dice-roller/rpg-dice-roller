@@ -33,7 +33,7 @@ const plugins = (minify = false) => [
   // handle commonJS modules
   commonjs(),
   // minify the bundle
-  minify ? terser({ keep_classnames: true }) : null,
+  minify ? terser({ ecma: 2022, toplevel: true, keep_classnames: true }) : null,
   license({
     banner: {
       content: {
@@ -79,6 +79,7 @@ const minifyGrammar = () => ({
     const result = await minifyJavaScript(code, {
       module: true,
       keep_classnames: true,
+      compress: { passes: 3 },
       sourceMap: { asObject: true },
     });
 
