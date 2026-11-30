@@ -42,6 +42,26 @@ describe("concise roll import", () => {
     ).toBe(0);
   });
 
+  test("calculates target statistics from the default model after concise import", () => {
+    const roll = Roll.import({
+      notation: "4d6=3",
+      rolls: [[1, 2, 3, 4]],
+    });
+
+    expect(roll.total).toBe(10);
+    expect(roll.minTotal).toBe(0);
+    expect(roll.maxTotal).toBe(4);
+    expect(roll.averageTotal).toBeCloseTo(2 / 3, 10);
+  });
+
+  test("calculates keep/drop statistics from the imported result tree", () => {
+    const roll = Roll.import({ notation: "2d20kh1", rolls: [[1, 20]] });
+
+    expect(roll.minTotal).toBe(1);
+    expect(roll.maxTotal).toBe(20);
+    expect(roll.averageTotal).toBeCloseTo(13.825, 10);
+  });
+
   test("keeps sorted members attached to their original die and scores group members", () => {
     const roll = Roll.import({
       notation: "{d6,d8}sa",

@@ -54,9 +54,9 @@ describe("random draw routing", () => {
     const roll = roller.roll(pool(paren(pool(1, 4)), 6));
 
     expect(sequence.next).toHaveBeenCalledTimes(2);
-    expect(roll.minTotal).toBe(1);
-    expect(roll.maxTotal).toBe(24);
-    expect(roll.averageTotal).toBeGreaterThanOrEqual(1);
+    expect(roll.minTotal).toBeNull();
+    expect(roll.maxTotal).toBeNull();
+    expect(roll.averageTotal).toBeNull();
     roll.present();
     roll.toString();
     roll.toJSON();

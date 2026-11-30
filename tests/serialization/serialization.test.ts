@@ -492,6 +492,53 @@ describe("rolls round-trip", () => {
     expect(JSON.parse(JSON.stringify(data))).toEqual(data);
   });
 
+  test.each(EXPORT_FORMATS)(
+    "round-trips nullable statistics through %s",
+    (format) => {
+      const source = new Roll("2d6", seeded()).export("object");
+      const data = {
+        ...source,
+        minTotal: null,
+        maxTotal: null,
+        averageTotal: null,
+      };
+      const encoded =
+        format === "object"
+          ? data
+          : format === "json"
+            ? JSON.stringify(data)
+            : toBase64(JSON.stringify(data));
+      const imported = Roll.import(encoded);
+
+      expect(imported.minTotal).toBeNull();
+      expect(imported.maxTotal).toBeNull();
+      expect(imported.averageTotal).toBeNull();
+      expect(imported.export("object")).toMatchObject({
+        minTotal: null,
+        maxTotal: null,
+        averageTotal: null,
+      });
+    },
+  );
+
+  test("restored null statistics remain cached", () => {
+    const source = new Roll("2d6", seeded()).export("object");
+    const data = {
+      ...source,
+      minTotal: null,
+      maxTotal: null,
+      averageTotal: null,
+    };
+    const settings = new RollSettings();
+    const evaluate = jest.spyOn(settings, "evaluate");
+    const roll = Roll.import(data, settings);
+
+    expect(roll.minTotal).toBeNull();
+    expect(roll.maxTotal).toBeNull();
+    expect(roll.averageTotal).toBeNull();
+    expect(evaluate).not.toHaveBeenCalled();
+  });
+
   test("defaults to an object and imports every format", () => {
     const original = new Roll("4d6!kh3", seeded());
     const object = original.export();
@@ -584,11 +631,12 @@ describe("non-finite numbers", () => {
     }
   });
 
-  test("they're tagged rather than turned into null", () => {
+  test("non-finite totals are tagged and unavailable extrema remain null", () => {
     const json = new Roll("1/0", seeded()).export("json");
 
     expect(json).toContain('"total":{"$number":"Infinity"}');
-    expect(json).not.toContain("null");
+    expect(json).toContain('"minTotal":null');
+    expect(json).toContain('"maxTotal":null');
   });
 
   test("a derived NaN history total round-trips", () => {
@@ -673,6 +721,41 @@ describe("histories", () => {
     expect(JSON.stringify(roller.history)).toBe(roller.export("json"));
   });
 
+  test.each(EXPORT_FORMATS)(
+    "nullable statistics survive history %s",
+    (format) => {
+      const source = new Roll("2d6", seeded()).export("object");
+      const history = {
+        type: "history" as const,
+        version: 1 as const,
+        rolls: [
+          {
+            ...source,
+            minTotal: null,
+            maxTotal: null,
+            averageTotal: null,
+          },
+        ],
+        total: source.total,
+      };
+      const encoded =
+        format === "object"
+          ? history
+          : format === "json"
+            ? JSON.stringify(history)
+            : toBase64(JSON.stringify(history));
+      const imported = new Roller();
+      const [roll] = imported.import(encoded);
+
+      expect(roll?.minTotal).toBeNull();
+      expect(roll?.maxTotal).toBeNull();
+      expect(roll?.averageTotal).toBeNull();
+      expect(imported.export("object")).toMatchObject({
+        rolls: [{ minTotal: null, maxTotal: null, averageTotal: null }],
+      });
+    },
+  );
+
   test("a single roll can be imported into a roller", () => {
     const roller = new Roller();
     const [roll] = roller.import(new Roll("2d6", seeded()).export("base64"));
@@ -730,14 +813,19 @@ describe("histories", () => {
 
 describe("importing doesn't roll", () => {
   test("no generator is used, and stored totals are kept", () => {
-    const data = new Roll("4d6!kh3", seeded()).export();
+    const data = new Roll("4d6", seeded()).export();
     const settings = new RollSettings();
     const integer = jest.spyOn(settings.generator, "integer");
     const evaluate = jest.spyOn(settings, "evaluate");
     const roll = Roll.import(data, settings);
+    const maxTotal = roll.maxTotal;
 
-    expect(roll.minTotal).toBe(3);
-    expect(roll.averageTotal).toBe((3 + roll.maxTotal) / 2);
+    if (maxTotal === null) {
+      throw new Error("Expected a numeric maximum");
+    }
+
+    expect(roll.minTotal).toBe(4);
+    expect(roll.averageTotal).toBe(14);
     expect(integer).not.toHaveBeenCalled();
     expect(evaluate).not.toHaveBeenCalled();
   });
@@ -925,7 +1013,7 @@ describe("invalid data", () => {
     ["a non-string notation", "2d6", "notation", 4],
     ["a missing result", "2d6", "result", DELETE],
     ["a string total", "2d6", "total", "7"],
-    ["a null total", "2d6", "minTotal", null],
+    ["a null total", "2d6", "total", null],
     ["an unknown number tag", "2d6", "total", { $number: "Inf" }],
     [
       "a number tag with other properties",
