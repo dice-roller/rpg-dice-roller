@@ -29,7 +29,6 @@
       "types": "./dist/types/index.d.cts",
       "require": "./dist/umd/bundle.min.js"
     },
-    "./src/": "./src/",
     "./types/": "./dist/types/",
     "./package.json": "./package.json"
   },
