@@ -2,12 +2,14 @@
   "name": "@dice-roller/rpg-dice-roller",
   "description": "An advanced JS based dice roller that can roll various types of dice and modifiers, along with mathematical equations.",
   "author": "GreenImp Media <info@greenimp.co.uk> (https://greenimp.co.uk)",
-  "version": "6.0.0-beta.8",
+  "version": "6.0.0-beta.10",
   "license": "MIT",
   "type": "module",
+  "sideEffects": [
+    "./dist/umd/bundle.min.js"
+  ],
   "main": "./dist/esm/bundle.js",
   "module": "./dist/esm/bundle.js",
-  "browser": "./dist/umd/bundle.js",
   "exports": {
     ".": {
       "import": {
@@ -16,18 +18,28 @@
       },
       "require": {
         "types": "./dist/types/index.d.cts",
-        "default": "./dist/umd/bundle.js"
+        "default": "./dist/umd/bundle.min.js"
       }
     },
     "./dist/umd/bundle.js": {
       "types": "./dist/types/index.d.cts",
-      "require": "./dist/umd/bundle.js"
+      "require": "./dist/umd/bundle.min.js"
+    },
+    "./dist/umd/bundle.min.js": {
+      "types": "./dist/types/index.d.cts",
+      "require": "./dist/umd/bundle.min.js"
     },
     "./src/": "./src/",
     "./types/": "./dist/types/",
     "./package.json": "./package.json"
   },
   "types": "./dist/types/index.d.ts",
+  "files": [
+    "dist/esm/",
+    "dist/umd/bundle.min.js",
+    "dist/umd/package.json",
+    "dist/types/"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/dice-roller/rpg-dice-roller.git"
@@ -68,6 +80,8 @@
     "prettier": "^3.9.10",
     "rollup": "^4.66.0",
     "rollup-plugin-license": "^3.7.1",
+    "rollup-plugin-visualizer": "^7.3.0",
+    "terser": "^5.51.2",
     "ts-jest": "^29.4.15",
     "tslib": "^2.8.1",
     "typedoc": "^0.28.20",
@@ -78,23 +92,20 @@
     "typescript-eslint": "^8.72.1"
   },
   "dependencies": {
-    "mathjs": "^15.2.0",
     "pure-rand": "^7.0.1"
   },
   "engines": {
     "node": ">=22"
   },
-  "//typescript": "TypeScript is pinned to 6.0.x because ts-jest (<7) and typescript-eslint (<6.1) do not support TypeScript 7 yet.",
   "scripts": {
-    "build": "npm run build:dev && npm run build:prod && npm run build:definitions",
+    "build": "npm run build:prepare && rm -rf dist/esm && rollup -c && npm run build:definitions",
+    "build:analyze": "npm run build:prepare && rm -rf bundle-analysis && rollup -c --environment ANALYZE:true",
     "build:prepare": "npm run build:grammars && npm run typecheck && npm run lint",
     "build:definitions": "rm -rf dist/types/ && npm run build:grammars && tsc -p definitions.tsconfig.json && cp ./dist/types/index.d.ts ./dist/types/index.d.cts",
-    "build:dev": "npm run build:prepare && rollup -c --environment BUILD:dev",
     "build:grammars": "peggy -c ./peggy.config.cjs",
-    "build:prod": "npm run build:prepare && rollup -c --environment BUILD:prod",
     "docs:build": "npm run build:grammars && typedoc",
     "docs:watch": "npm run docs:build -- --watch",
-    "watch": "npm run build:dev -- -w",
+    "watch": "npm run build:prepare && rm -rf dist/esm && rollup -c -w",
     "format": "prettier --write .",
     "lint": "eslint . && prettier --check .",
     "lint:fix": "eslint --fix . && prettier --write .",

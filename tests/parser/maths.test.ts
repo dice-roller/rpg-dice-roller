@@ -36,7 +36,7 @@ describe("maths", () => {
     });
   });
 
-  describe("precedence matches mathjs", () => {
+  describe("operator precedence", () => {
     test.each([
       ["2+3*4^2", bin("+", num(2), bin("*", num(3), bin("^", num(4), num(2))))],
       // right-associative power

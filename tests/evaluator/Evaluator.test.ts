@@ -106,7 +106,12 @@ describe("numbers and maths", () => {
     ["floor(1.8)", 1],
     ["log(1)", 0],
     ["round(2.5)", 3],
-    ["round(-2.5)", -3],
+    ["round(-2.5)", -2],
+    ["ceil((0.1+0.2)*10)", 4],
+    ["floor(2.9999999999999996)", 2],
+    ["trunc(2.9999999999999996)", 2],
+    ["round(2.4999999999999996)", 2],
+    ["-5%3", 1],
     ["sign(-3)", -1],
     ["sin(0)", 0],
     ["sqrt(9)", 3],
@@ -148,12 +153,18 @@ describe("numbers and maths", () => {
     expect(result.node).toEqual(parser.parse("floor((2+3)*-1)"));
   });
 
-  test.each(["sqrt(-4)", "log(-1)", "0/0", "1/0-1/0", "(1/0)*0"])(
-    "%s has no real result and throws an EvaluationError",
-    (notation) => {
-      expect(() => evaluate(notation)).toThrow(EvaluationError);
-    },
-  );
+  test.each([
+    "sqrt(-4)",
+    "log(-1)",
+    "0/0",
+    "1/0-1/0",
+    "(1/0)*0",
+    "5%0",
+    "pow(-8, 1/3)",
+    "(-8)^(1/3)",
+  ])("%s has no real result and throws an EvaluationError", (notation) => {
+    expect(() => evaluate(notation)).toThrow(EvaluationError);
+  });
 });
 
 describe("dice pools", () => {

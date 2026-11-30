@@ -1,0 +1,757 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`parser regression diagnostics control character retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 4,
+      "line": 1,
+      "offset": 3,
+    },
+    "source": "notation",
+    "start": {
+      "column": 3,
+      "line": 1,
+      "offset": 2,
+    },
+  },
+  "formatted": "Error: Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but "\\x01" found.
+ --> notation:1:3
+  |
+1 | 2+
+  |   ^",
+  "location": {
+    "column": 3,
+    "line": 1,
+    "offset": 2,
+  },
+  "message": "Invalid notation "2+": Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but "\\x01" found.",
+}
+`;
+
+exports[`parser regression diagnostics empty inline description before CRLF retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 6,
+      "line": 1,
+      "offset": 5,
+    },
+    "source": "notation",
+    "start": {
+      "column": 4,
+      "line": 1,
+      "offset": 3,
+    },
+  },
+  "formatted": "Error: Description text cannot be empty
+ --> notation:1:4
+  |
+1 | d6 //
+  |    ^^",
+  "location": {
+    "column": 4,
+    "line": 1,
+    "offset": 3,
+  },
+  "message": "Invalid notation "d6 //
+": Description text cannot be empty",
+}
+`;
+
+exports[`parser regression diagnostics empty slash description retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 8,
+      "line": 1,
+      "offset": 7,
+    },
+    "source": "notation",
+    "start": {
+      "column": 4,
+      "line": 1,
+      "offset": 3,
+    },
+  },
+  "formatted": "Error: Description text cannot be empty
+ --> notation:1:4
+  |
+1 | d6 /**/
+  |    ^^^^",
+  "location": {
+    "column": 4,
+    "line": 1,
+    "offset": 3,
+  },
+  "message": "Invalid notation "d6 /**/": Description text cannot be empty",
+}
+`;
+
+exports[`parser regression diagnostics extra range separator retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 9,
+      "line": 1,
+      "offset": 8,
+    },
+    "source": "notation",
+    "start": {
+      "column": 8,
+      "line": 1,
+      "offset": 7,
+    },
+  },
+  "formatted": "Error: Expected ".", "}", [0-9], or whitespace but ":" found.
+ --> notation:1:8
+  |
+1 | d{1:2:3:4}
+  |        ^",
+  "location": {
+    "column": 8,
+    "line": 1,
+    "offset": 7,
+  },
+  "message": "Invalid notation "d{1:2:3:4}": Expected ".", "}", [0-9], or whitespace but ":" found.",
+}
+`;
+
+exports[`parser regression diagnostics incomplete computed keep quantity retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 6,
+      "line": 1,
+      "offset": 5,
+    },
+    "source": "notation",
+    "start": {
+      "column": 5,
+      "line": 1,
+      "offset": 4,
+    },
+  },
+  "formatted": "Error: Expected a positive keep quantity (e.g. kh1) but "(" found.
+ --> notation:1:5
+  |
+1 | d6kh(
+  |     ^",
+  "location": {
+    "column": 5,
+    "line": 1,
+    "offset": 4,
+  },
+  "message": "Invalid notation "d6kh(": Expected a positive keep quantity (e.g. kh1) but "(" found.",
+}
+`;
+
+exports[`parser regression diagnostics incomplete computed quantity and sides retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 8,
+      "line": 1,
+      "offset": 7,
+    },
+    "source": "notation",
+    "start": {
+      "column": 8,
+      "line": 1,
+      "offset": 7,
+    },
+  },
+  "formatted": "Error: Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but end of input found.
+ --> notation:1:8
+  |
+1 | (2+3)d(
+  |        ^",
+  "location": {
+    "column": 8,
+    "line": 1,
+    "offset": 7,
+  },
+  "message": "Invalid notation "(2+3)d(": Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but end of input found.",
+}
+`;
+
+exports[`parser regression diagnostics incomplete computed sides retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 5,
+      "line": 1,
+      "offset": 4,
+    },
+    "source": "notation",
+    "start": {
+      "column": 5,
+      "line": 1,
+      "offset": 4,
+    },
+  },
+  "formatted": "Error: Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but end of input found.
+ --> notation:1:5
+  |
+1 | d(2+
+  |     ^",
+  "location": {
+    "column": 5,
+    "line": 1,
+    "offset": 4,
+  },
+  "message": "Invalid notation "d(2+": Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but end of input found.",
+}
+`;
+
+exports[`parser regression diagnostics incomplete conditional false branch retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 14,
+      "line": 1,
+      "offset": 13,
+    },
+    "source": "notation",
+    "start": {
+      "column": 14,
+      "line": 1,
+      "offset": 13,
+    },
+  },
+  "formatted": "Error: Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but end of input found.
+ --> notation:1:14
+  |
+1 | (2) ? (3) : (
+  |              ^",
+  "location": {
+    "column": 14,
+    "line": 1,
+    "offset": 13,
+  },
+  "message": "Invalid notation "(2) ? (3) : (": Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but end of input found.",
+}
+`;
+
+exports[`parser regression diagnostics incomplete critical failure comparison retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 6,
+      "line": 1,
+      "offset": 5,
+    },
+    "source": "notation",
+    "start": {
+      "column": 6,
+      "line": 1,
+      "offset": 5,
+    },
+  },
+  "formatted": "Error: Expected a number after the comparison operator but end of input found.
+ --> notation:1:6
+  |
+1 | d6cf<
+  |      ^",
+  "location": {
+    "column": 6,
+    "line": 1,
+    "offset": 5,
+  },
+  "message": "Invalid notation "d6cf<": Expected a number after the comparison operator but end of input found.",
+}
+`;
+
+exports[`parser regression diagnostics incomplete critical success comparison retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 6,
+      "line": 1,
+      "offset": 5,
+    },
+    "source": "notation",
+    "start": {
+      "column": 6,
+      "line": 1,
+      "offset": 5,
+    },
+  },
+  "formatted": "Error: Expected a number after the comparison operator but end of input found.
+ --> notation:1:6
+  |
+1 | d6cs>
+  |      ^",
+  "location": {
+    "column": 6,
+    "line": 1,
+    "offset": 5,
+  },
+  "message": "Invalid notation "d6cs>": Expected a number after the comparison operator but end of input found.",
+}
+`;
+
+exports[`parser regression diagnostics incomplete negative power retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 4,
+      "line": 1,
+      "offset": 3,
+    },
+    "source": "notation",
+    "start": {
+      "column": 4,
+      "line": 1,
+      "offset": 3,
+    },
+  },
+  "formatted": "Error: Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but end of input found.
+ --> notation:1:4
+  |
+1 | -2^
+  |    ^",
+  "location": {
+    "column": 4,
+    "line": 1,
+    "offset": 3,
+  },
+  "message": "Invalid notation "-2^": Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but end of input found.",
+}
+`;
+
+exports[`parser regression diagnostics incomplete signed maximum retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 7,
+      "line": 1,
+      "offset": 6,
+    },
+    "source": "notation",
+    "start": {
+      "column": 7,
+      "line": 1,
+      "offset": 6,
+    },
+  },
+  "formatted": "Error: Expected [0-9] but end of input found.
+ --> notation:1:7
+  |
+1 | d6max-
+  |       ^",
+  "location": {
+    "column": 7,
+    "line": 1,
+    "offset": 6,
+  },
+  "message": "Invalid notation "d6max-": Expected [0-9] but end of input found.",
+}
+`;
+
+exports[`parser regression diagnostics missing comparison operand retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 4,
+      "line": 1,
+      "offset": 3,
+    },
+    "source": "notation",
+    "start": {
+      "column": 4,
+      "line": 1,
+      "offset": 3,
+    },
+  },
+  "formatted": "Error: Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but end of input found.
+ --> notation:1:4
+  |
+1 | 2<>
+  |    ^",
+  "location": {
+    "column": 4,
+    "line": 1,
+    "offset": 3,
+  },
+  "message": "Invalid notation "2<>": Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but end of input found.",
+}
+`;
+
+exports[`parser regression diagnostics missing range step endpoint retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 8,
+      "line": 1,
+      "offset": 7,
+    },
+    "source": "notation",
+    "start": {
+      "column": 7,
+      "line": 1,
+      "offset": 6,
+    },
+  },
+  "formatted": "Error: Expected a number for a custom die face or range but "}" found.
+ --> notation:1:7
+  |
+1 | d{1:2:}
+  |       ^",
+  "location": {
+    "column": 7,
+    "line": 1,
+    "offset": 6,
+  },
+  "message": "Invalid notation "d{1:2:}": Expected a number for a custom die face or range but "}" found.",
+}
+`;
+
+exports[`parser regression diagnostics missing reference path segment retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 12,
+      "line": 1,
+      "offset": 11,
+    },
+    "source": "notation",
+    "start": {
+      "column": 12,
+      "line": 1,
+      "offset": 11,
+    },
+  },
+  "formatted": "Error: Expected [a-zA-Z_] but end of input found.
+ --> notation:1:12
+  |
+1 | $character.
+  |            ^",
+  "location": {
+    "column": 12,
+    "line": 1,
+    "offset": 11,
+  },
+  "message": "Invalid notation "$character.": Expected [a-zA-Z_] but end of input found.",
+}
+`;
+
+exports[`parser regression diagnostics missing system reference path segment retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 14,
+      "line": 1,
+      "offset": 13,
+    },
+    "source": "notation",
+    "start": {
+      "column": 13,
+      "line": 1,
+      "offset": 12,
+    },
+  },
+  "formatted": "Error: Expected [a-zA-Z_] but "." found.
+ --> notation:1:13
+  |
+1 | $$character..level
+  |             ^",
+  "location": {
+    "column": 13,
+    "line": 1,
+    "offset": 12,
+  },
+  "message": "Invalid notation "$$character..level": Expected [a-zA-Z_] but "." found.",
+}
+`;
+
+exports[`parser regression diagnostics multiline malformed conditional retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 4,
+      "line": 2,
+      "offset": 19,
+    },
+    "source": "notation",
+    "start": {
+      "column": 3,
+      "line": 2,
+      "offset": 18,
+    },
+  },
+  "formatted": "Error: Expected a number of sides or a die type after "d" (e.g. d6, d%, dF or d{1,2,3})
+ --> notation:2:3
+  |
+2 | 4de)
+  |   ^",
+  "location": {
+    "column": 3,
+    "line": 2,
+    "offset": 18,
+  },
+  "message": "Invalid notation "(d6) ? (2) : (
+4de)": Expected a number of sides or a die type after "d" (e.g. d6, d%, dF or d{1,2,3})",
+}
+`;
+
+exports[`parser regression diagnostics non-printable control character retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 4,
+      "line": 1,
+      "offset": 3,
+    },
+    "source": "notation",
+    "start": {
+      "column": 3,
+      "line": 1,
+      "offset": 2,
+    },
+  },
+  "formatted": "Error: Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but "\\x1F" found.
+ --> notation:1:3
+  |
+1 | 2+
+  |   ^",
+  "location": {
+    "column": 3,
+    "line": 1,
+    "offset": 2,
+  },
+  "message": "Invalid notation "2+": Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but "\\x1F" found.",
+}
+`;
+
+exports[`parser regression diagnostics overlapping comparison operators retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 5,
+      "line": 1,
+      "offset": 4,
+    },
+    "source": "notation",
+    "start": {
+      "column": 4,
+      "line": 1,
+      "offset": 3,
+    },
+  },
+  "formatted": "Error: Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but "=" found.
+ --> notation:1:4
+  |
+1 | 1>==2
+  |    ^",
+  "location": {
+    "column": 4,
+    "line": 1,
+    "offset": 3,
+  },
+  "message": "Invalid notation "1>==2": Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but "=" found.",
+}
+`;
+
+exports[`parser regression diagnostics reversed comparison operators retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 3,
+      "line": 1,
+      "offset": 2,
+    },
+    "source": "notation",
+    "start": {
+      "column": 2,
+      "line": 1,
+      "offset": 1,
+    },
+  },
+  "formatted": "Error: Expected "!=", "**", ".", "<", "<=", "<>", "=", ">=", "^", "d", [%*/], [+\\-], [0-9], end of input, or whitespace but ">" found.
+ --> notation:1:2
+  |
+1 | 1><2
+  |  ^",
+  "location": {
+    "column": 2,
+    "line": 1,
+    "offset": 1,
+  },
+  "message": "Invalid notation "1><2": Expected "!=", "**", ".", "<", "<=", "<>", "=", ">=", "^", "d", [%*/], [+\\-], [0-9], end of input, or whitespace but ">" found.",
+}
+`;
+
+exports[`parser regression diagnostics unterminated bracket description retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 5,
+      "line": 1,
+      "offset": 4,
+    },
+    "source": "notation",
+    "start": {
+      "column": 4,
+      "line": 1,
+      "offset": 3,
+    },
+  },
+  "formatted": "Error: Expected "!=", "**", "<", "<=", "<>", "=", ">", ">=", "^", [%*/], [+\\-], end of input, or whitespace but "[" found.
+ --> notation:1:4
+  |
+1 | d6 [unfinished
+  |    ^",
+  "location": {
+    "column": 4,
+    "line": 1,
+    "offset": 3,
+  },
+  "message": "Invalid notation "d6 [unfinished": Expected "!=", "**", "<", "<=", "<>", "=", ">", ">=", "^", [%*/], [+\\-], end of input, or whitespace but "[" found.",
+}
+`;
+
+exports[`parser regression diagnostics unterminated description ending in an asterisk retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 6,
+      "line": 1,
+      "offset": 5,
+    },
+    "source": "notation",
+    "start": {
+      "column": 5,
+      "line": 1,
+      "offset": 4,
+    },
+  },
+  "formatted": "Error: Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but "*" found.
+ --> notation:1:5
+  |
+1 | d6 /* trailing *
+  |     ^",
+  "location": {
+    "column": 5,
+    "line": 1,
+    "offset": 4,
+  },
+  "message": "Invalid notation "d6 /* trailing *": Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but "*" found.",
+}
+`;
+
+exports[`parser regression diagnostics unterminated full conditional retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 15,
+      "line": 1,
+      "offset": 14,
+    },
+    "source": "notation",
+    "start": {
+      "column": 15,
+      "line": 1,
+      "offset": 14,
+    },
+  },
+  "formatted": "Error: Expected "!=", ")", "**", ".", "<", "<=", "<>", "=", ">", ">=", "^", "d", [%*/], [+\\-], [0-9], or whitespace but end of input found.
+ --> notation:1:15
+  |
+1 | (2) ? (3) : (4
+  |               ^",
+  "location": {
+    "column": 15,
+    "line": 1,
+    "offset": 14,
+  },
+  "message": "Invalid notation "(2) ? (3) : (4": Expected "!=", ")", "**", ".", "<", "<=", "<>", "=", ">", ">=", "^", "d", [%*/], [+\\-], [0-9], or whitespace but end of input found.",
+}
+`;
+
+exports[`parser regression diagnostics unterminated shorthand conditional retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 10,
+      "line": 1,
+      "offset": 9,
+    },
+    "source": "notation",
+    "start": {
+      "column": 10,
+      "line": 1,
+      "offset": 9,
+    },
+  },
+  "formatted": "Error: Expected "!", "!=", "!m", ")", "**", "<", "<=", "<>", "=", ">", ">=", "^", "cf", "cs", "d", "k", "max", "min", "r", "s", "u", [%*/], [+\\-], [<>], or whitespace but end of input found.
+ --> notation:1:10
+  |
+1 | (2) ?:(d6
+  |          ^",
+  "location": {
+    "column": 10,
+    "line": 1,
+    "offset": 9,
+  },
+  "message": "Invalid notation "(2) ?:(d6": Expected "!", "!=", "!m", ")", "**", "<", "<=", "<>", "=", ">", ">=", "^", "cf", "cs", "d", "k", "max", "min", "r", "s", "u", [%*/], [+\\-], [<>], or whitespace but end of input found.",
+}
+`;
+
+exports[`parser regression diagnostics unterminated slash description retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 6,
+      "line": 1,
+      "offset": 5,
+    },
+    "source": "notation",
+    "start": {
+      "column": 5,
+      "line": 1,
+      "offset": 4,
+    },
+  },
+  "formatted": "Error: Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but "*" found.
+ --> notation:1:5
+  |
+1 | d6 /* unfinished
+  |     ^",
+  "location": {
+    "column": 5,
+    "line": 1,
+    "offset": 4,
+  },
+  "message": "Invalid notation "d6 /* unfinished": Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but "*" found.",
+}
+`;
+
+exports[`parser regression diagnostics zero-width character retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 4,
+      "line": 1,
+      "offset": 3,
+    },
+    "source": "notation",
+    "start": {
+      "column": 3,
+      "line": 1,
+      "offset": 2,
+    },
+  },
+  "formatted": "Error: Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but "\\u{200B}" found.
+ --> notation:1:3
+  |
+1 | 2+​
+  |   ^",
+  "location": {
+    "column": 3,
+    "line": 1,
+    "offset": 2,
+  },
+  "message": "Invalid notation "2+​": Expected "$", "$$", "(", "-", "abs", "ceil", "cos", "d", "exp", "floor", "log", "max", "min", "pow", "round", "sign", "sin", "sqrt", "tan", "trunc", "{", [0-9], a positive whole number, or whitespace but "\\u{200B}" found.",
+}
+`;

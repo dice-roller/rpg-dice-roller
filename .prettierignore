@@ -1,6 +1,7 @@
 # Build output
 /coverage
 /dist
+/bundle-analysis
 /types
 
 # Generated parser

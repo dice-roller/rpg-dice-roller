@@ -66,3 +66,6 @@ bower_components
 
 # Claude Code personal settings
 /.claude/settings.local.json
+
+# Bundle analysis reports
+/bundle-analysis/
