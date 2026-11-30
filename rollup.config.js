@@ -25,6 +25,7 @@ const plugins = (minify = false) => [
     include: ["src/**/*.ts"],
     exclude: ["tests/**"],
     noEmitOnError: true,
+    removeComments: true,
     sourceMap: analyze && minify,
   }),
   // resolve third party library imports
