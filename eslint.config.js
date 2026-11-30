@@ -9,6 +9,7 @@ export default defineConfig(
     "coverage/",
     "docs/",
     "dist/",
+    "bundle-analysis/",
     "manual-testing/",
     "types/",
     "src/parser/generated/",

@@ -3,10 +3,13 @@ import license from "rollup-plugin-license";
 import { nodeResolve } from "@rollup/plugin-node-resolve";
 import terser from "@rollup/plugin-terser";
 import typescript from "@rollup/plugin-typescript";
+import { visualizer } from "rollup-plugin-visualizer";
 
+const analyze = process.env.ANALYZE === "true";
+const reportDir = "bundle-analysis";
 const inputPath = "src/index.ts";
 const outputPath = (format, minify = false) =>
-  `dist/${format}/bundle${minify ? ".min" : ""}.js`;
+  `${analyze ? reportDir : "dist"}/${format}/bundle${minify ? ".min" : ""}.js`;
 const packageName = "rpgDiceRoller";
 
 /**
@@ -21,6 +24,7 @@ const plugins = (minify = false) => [
     include: ["src/**/*.ts"],
     exclude: ["tests/**"],
     noEmitOnError: true,
+    sourceMap: analyze,
   }),
   // resolve third party library imports
   nodeResolve(),
@@ -37,6 +41,29 @@ const plugins = (minify = false) => [
   }),
 ];
 
+// Generate reports only when explicitly requested, using source maps for
+// accurate attribution of minified code. Analysis builds stay out of dist.
+const reports = (format) =>
+  analyze
+    ? [
+        visualizer({
+          filename: `${reportDir}/stats-${format}.html`,
+          title: `RPG Dice Roller – ${format.toUpperCase()}`,
+          template: "treemap",
+          gzipSize: true,
+          brotliSize: true,
+          sourcemap: true,
+        }),
+        visualizer({
+          filename: `${reportDir}/stats-${format}.json`,
+          template: "raw-data",
+          gzipSize: true,
+          brotliSize: true,
+          sourcemap: true,
+        }),
+      ]
+    : [];
+
 export default [
   // ESM: runtime dependencies stay external, so consumers' bundlers can dedupe and tree-shake them
   {
@@ -44,8 +71,9 @@ export default [
     output: {
       file: outputPath("esm"),
       format: "esm",
+      sourcemap: analyze,
     },
-    plugins: plugins(),
+    plugins: [...plugins(), ...reports("esm")],
     external: [/^pure-rand(\/.*)?$/],
   },
   {
@@ -53,9 +81,10 @@ export default [
     output: {
       file: outputPath("umd", true),
       format: "umd",
+      sourcemap: analyze,
       name: packageName,
       exports: "named",
     },
-    plugins: plugins(true),
+    plugins: [...plugins(true), ...reports("umd")],
   },
 ];

@@ -77,6 +77,7 @@
     "prettier": "^3.9.10",
     "rollup": "^4.66.0",
     "rollup-plugin-license": "^3.7.1",
+    "rollup-plugin-visualizer": "^7.3.0",
     "ts-jest": "^29.4.15",
     "tslib": "^2.8.1",
     "typedoc": "^0.28.20",
@@ -94,6 +95,7 @@
   },
   "scripts": {
     "build": "npm run build:prepare && rollup -c && npm run build:definitions",
+    "build:analyze": "npm run build:prepare && rollup -c --environment ANALYZE:true",
     "build:prepare": "npm run build:grammars && npm run typecheck && npm run lint",
     "build:definitions": "rm -rf dist/types/ && npm run build:grammars && tsc -p definitions.tsconfig.json && cp ./dist/types/index.d.ts ./dist/types/index.d.cts",
     "build:grammars": "peggy -c ./peggy.config.cjs",
