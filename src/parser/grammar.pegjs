@@ -125,9 +125,7 @@ Primary
   / DicePool
   / RollGroup
   / Number
-  / "(" _ expression:Expression _ ")" {
-    return ast.createParen(expression);
-  }
+  / ComputedValue
 
 
 // Maths functions
@@ -153,7 +151,7 @@ DicePool
   = invalid:$("-"? Decimal) &"d" &{ return !/^[1-9][0-9]*$/.test(invalid); } {
     error("Dice quantity must be a positive whole number without leading zeros");
   }
-  / qty:Quantity? "d" die:RequiredDie modifiers:Modifiers description:Descriptions {
+  / qty:DiceParameter? "d" die:RequiredDie modifiers:Modifiers description:Descriptions {
     const maxQty = options.maxQty ?? DEFAULT_MAX_QTY;
 
     if (qty && qty.type === "number" && qty.value > maxQty) {
@@ -163,7 +161,8 @@ DicePool
     return ast.createPool(qty ?? ast.createNumber(1), die, modifiers, description);
   }
 
-Quantity
+// A literal positive integer or an expression for a quantity or side count.
+DiceParameter
   = value:PositiveInteger {
     return ast.createNumber(value);
   }
@@ -193,10 +192,7 @@ Die
     // `dF.2` keeps its argument, so the notation round-trips
     return ast.createDie("fudge", nonBlanks ? [ast.createNumber(Number(nonBlanks))] : []);
   }
-  / sides:PositiveInteger {
-    return ast.createDie("standard", [ast.createNumber(sides)]);
-  }
-  / sides:ComputedValue {
+  / sides:DiceParameter {
     return ast.createDie("standard", [sides]);
   }
 
@@ -223,11 +219,10 @@ CustomDieTail
   / _ "..." _ end:CustomDieNumber {
     return { kind: "range", end };
   }
-  / _ ":" _ step:CustomDieNumber _ ":" _ end:CustomDieNumber {
-    return { kind: "stepped", step, end };
-  }
-  / _ ":" _ end:CustomDieNumber {
-    return { kind: "range", end };
+  / _ ":" _ first:CustomDieNumber end:(_ ":" _ @CustomDieNumber)? {
+    return end === null
+      ? { kind: "range", end: first }
+      : { kind: "stepped", step: first, end };
   }
 
 CustomDieNumber
@@ -240,17 +235,25 @@ CustomDieNumber
 
 // Any expression in parentheses, e.g. `(2+3)`, `(d6)` or `(max(d4,2))`
 ComputedValue
-  = "(" _ expression:Expression _ ")" {
+  = expression:ParenthesisedExpression {
     return ast.createParen(expression);
   }
 
+ParenthesisedExpression
+  = "(" _ @Expression _ ")"
+
 Conditional
-  = "(" _ condition:Expression _ ")" _ "?:" _ "(" _ falseBranch:Expression _ ")" {
-      return ast.createConditional(condition, null, falseBranch);
-    }
-  / "(" _ condition:Expression _ ")" _ "?" !":" _ "(" _ trueBranch:Expression _ ")" _ ":" _ "(" _ falseBranch:Expression _ ")" {
-      return ast.createConditional(condition, trueBranch, falseBranch);
-    }
+  = condition:ParenthesisedExpression _ branches:ConditionalBranches {
+    return ast.createConditional(condition, branches[0], branches[1]);
+  }
+
+ConditionalBranches
+  = "?:" _ falseBranch:ParenthesisedExpression {
+    return [null, falseBranch];
+  }
+  / "?" !":" _ trueBranch:ParenthesisedExpression _ ":" _ falseBranch:ParenthesisedExpression {
+    return [trueBranch, falseBranch];
+  }
 
 Reference
   = "$$" path:ReferencePath {
@@ -261,7 +264,7 @@ Reference
     }
 
 ReferencePath
-  = head:Identifier tail:("." segment:Identifier { return segment; })* {
+  = head:Identifier tail:("." @Identifier)* {
       return [head, ...tail];
     }
 
@@ -304,8 +307,8 @@ ExplodeModifier
   }
 
 ExplodeMatchingBatchModifier
-  = "!m" limit:ModifierLimit? comparePoint:ComparePoint? failureComparePoint:("f" ComparePoint)? {
-    return ast.createExplodeMatchingBatch(comparePoint ?? undefined, limit ?? undefined, failureComparePoint?.[1] ?? undefined);
+  = "!m" limit:ModifierLimit? comparePoint:ComparePoint? failureComparePoint:("f" @ComparePoint)? {
+    return ast.createExplodeMatchingBatch(comparePoint ?? undefined, limit ?? undefined, failureComparePoint ?? undefined);
   }
 
 ModifierLimit
@@ -343,7 +346,7 @@ TargetFailure
   }
 
 TargetAmount
-  = ":" value:TargetAmountValue { return value; }
+  = ":" @TargetAmountValue
 
 TargetAmountValue
   = value:UnsignedDecimalToken {
