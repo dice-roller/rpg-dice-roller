@@ -3,7 +3,8 @@ import { nodeToNotation } from "./ast/notation.js";
 import { validateExpression } from "./ast/validation.js";
 import { ImportError } from "./errors/ImportError.js";
 import { ValidationError } from "./errors/ValidationError.js";
-import { averageResult, containsConditional } from "./evaluator/average.js";
+import { averageResult } from "./evaluator/average.js";
+import { rangeResult } from "./evaluator/range.js";
 import type {
   DrawDieAsyncOptions,
   DrawDieSyncOptions,
@@ -15,8 +16,8 @@ import type { Presenter } from "./presenters/Presenter.js";
 import { defaultTextPresenter } from "./presenters/TextPresenter.js";
 import type { EngineOption } from "./random/RandomEngine.js";
 import type { ExpressionResult } from "./results/types.js";
-import { RollSettings } from "./RollSettings.js";
 import type { RollOptions } from "./RollSettings.js";
+import { RollSettings } from "./RollSettings.js";
 import { ConciseRollEvaluator } from "./serialization/ConciseRollEvaluator.js";
 import { decodeImport } from "./serialization/decode.js";
 import { encode, encodeNumbers, toRollData } from "./serialization/encode.js";
@@ -47,13 +48,12 @@ interface PreparedRoll<T> {
   readonly [PREPARED_ROLL]: true;
   readonly input: RollExpressionInput;
   readonly settings: RollSettings<T, DrawMode>;
-  readonly data: RollInputData;
   readonly notation: string;
   readonly result: ExpressionResult;
   readonly total: number;
-  readonly minTotal: number | undefined;
-  readonly maxTotal: number | undefined;
-  readonly averageTotal: number | undefined;
+  readonly minTotal: number | null | undefined;
+  readonly maxTotal: number | null | undefined;
+  readonly averageTotal: number | null | undefined;
 }
 
 /** The first description in the expression tree. */
@@ -119,14 +119,13 @@ function prepareRoll<T>(
     notation: string,
     result: ExpressionResult,
     total = roundTotal(result.value),
-    minTotal?: number,
-    maxTotal?: number,
-    averageTotal?: number,
+    minTotal?: number | null,
+    maxTotal?: number | null,
+    averageTotal?: number | null,
   ): PreparedRoll<T> => ({
     [PREPARED_ROLL]: true,
     input: expressionInput,
     settings,
-    data,
     notation,
     result,
     total,
@@ -195,12 +194,10 @@ function isPreparedRoll<T>(input: unknown): input is PreparedRoll<T> {
  *
  * Can be used on its own, or through a `Roller`, which adds rolls made by `roll()` to its history.
  *
- * `total` is calculated straight away; `minTotal` / `maxTotal` evaluate the expression again in
- * `min` / `max` mode on first access, and are cached (or taken from the data on import). Each
- * evaluation gets a fresh generated-roll budget per pool; when it is spent, repeating modifiers
- * return the dice rolled so far instead of throwing for the limit. The readonly properties do not
- * make the result tree or shared settings deeply immutable. Roll data is snapshotted per roll;
- * rerolls reuse it unless replacement data is supplied.
+ * `total` is calculated straight away; `minTotal` and `maxTotal` are calculated lazily under the
+ * built-in model for built-in dice and declared bounds for custom dice. Unsupported extrema are
+ * cached as `null`. The readonly properties do not make the result tree or shared settings deeply
+ * immutable. Roll data is snapshotted per roll; rerolls reuse it unless replacement data is supplied.
  *
  * @example
  * const roll = new Roll("4d6kh3");   // rolls straight away
@@ -219,12 +216,11 @@ export class Roll<T = string, Mode extends DrawMode = "sync"> {
   /** The total, rounded to 2 decimal places. */
   readonly total: number;
 
-  #minTotal: number | undefined;
-  #maxTotal: number | undefined;
-  #averageTotal: number | undefined;
+  #minTotal: number | null | undefined;
+  #maxTotal: number | null | undefined;
+  #averageTotal: number | null | undefined;
   readonly #input: string | ExpressionNode;
   readonly #settings: RollSettings<T, DrawMode>;
-  readonly #data: RollInputData;
 
   /**
    * Parses (if a string) and rolls the input. `RollData` is restored as it is, without rolling or
@@ -248,7 +244,6 @@ export class Roll<T = string, Mode extends DrawMode = "sync"> {
 
     this.#input = prepared.input;
     this.#settings = prepared.settings;
-    this.#data = prepared.data;
     this.notation = prepared.notation;
     this.result = prepared.result;
     this.total = prepared.total;
@@ -372,31 +367,39 @@ export class Roll<T = string, Mode extends DrawMode = "sync"> {
     return findDescription(this.expression);
   }
 
-  /** Total with each die at its minimum, rounded to 2 decimal places; not necessarily an expression minimum (e.g. `-d6`). Modifier-generated rolls stop at the fresh per-pool budget. */
-  get minTotal(): number {
-    return (this.#minTotal ??= this.#totalIn("min"));
+  /** Minimum total rounded to 2 decimal places under the built-in model for built-in dice and declared bounds for custom dice; null when unsupported. */
+  get minTotal(): number | null {
+    if (this.#minTotal === undefined) {
+      const range = rangeResult(this.result);
+      this.#minTotal = range === undefined ? null : roundTotal(range.min);
+    }
+
+    return this.#minTotal;
   }
 
-  /** Total with each die at its maximum, rounded to 2 decimal places; not necessarily an expression maximum (e.g. `-d6`). Modifier-generated rolls stop at the fresh per-pool budget. */
-  get maxTotal(): number {
-    return (this.#maxTotal ??= this.#totalIn("max"));
+  /** Maximum total rounded to 2 decimal places under the built-in model for built-in dice and declared bounds for custom dice; null when unsupported. */
+  get maxTotal(): number | null {
+    if (this.#maxTotal === undefined) {
+      const range = rangeResult(this.result);
+      this.#maxTotal = range === undefined ? null : roundTotal(range.max);
+    }
+
+    return this.#maxTotal;
   }
 
   /**
-   * The expression evaluated with each pool's quantity times its die's average.
-   * Uses the stored die snapshots without rolling again or rounding intermediate averages.
-   *
-   * Rolls containing modifiers or conditionals retain the midpoint of `minTotal` and `maxTotal`.
-   * Conditional mode totals are not guaranteed bounds and their midpoint is not a statistical mean
-   * (see #293).
-   * This is not a statistical mean for modifiers, non-linear maths or random die parameters.
-   * Its uncached extrema use fresh per-pool budgets and include any partial results when exhausted.
+   * The expected total where it can be calculated under the built-in model for built-in dice and
+   * declared averages for custom dice. Unsupported expressions return `null`; no intermediate
+   * values are rounded and no additional dice are rolled.
    */
-  get averageTotal(): number {
-    return (this.#averageTotal ??=
-      (containsConditional(this.expression)
-        ? undefined
-        : averageResult(this.result)) ?? (this.minTotal + this.maxTotal) / 2);
+  get averageTotal(): number | null {
+    if (this.#averageTotal === undefined) {
+      const average = averageResult(this.result);
+
+      this.#averageTotal = average ?? null;
+    }
+
+    return this.#averageTotal;
   }
 
   /** Rolls the original input again; omitted data reuses this roll's snapshot, supplied data replaces it, and an engine override applies only to this reroll. Does not add to a history. */
@@ -433,22 +436,16 @@ export class Roll<T = string, Mode extends DrawMode = "sync"> {
     return defaultTextPresenter.present(this);
   }
 
-  /** JSON-safe export data with non-finite numbers tagged; uncached min/max totals use fresh per-pool budgets and truncate generated rolls at the limit. */
+  /** JSON-safe export data with non-finite numbers tagged. */
   toJSON(): EncodedRollData {
     return encodeNumbers(toRollData(this));
   }
 
-  /** Exports as a JSON-safe object (default), JSON, or UTF-8 base64 JSON. Uncached min/max totals use fresh per-pool budgets and truncate generated rolls at the limit. */
+  /** Exports as a JSON-safe object (default), JSON, or UTF-8 base64 JSON. */
   export(format?: "object"): EncodedRollData;
   export(format: "json" | "base64"): string;
   export(format: ExportFormat): EncodedRollData | string;
   export(format: ExportFormat = "object"): EncodedRollData | string {
     return encode(toRollData(this), format);
-  }
-
-  #totalIn(mode: "min" | "max"): number {
-    return roundTotal(
-      this.#settings.evaluate(this.expression, mode, this.#data).value,
-    );
   }
 }

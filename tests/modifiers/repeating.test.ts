@@ -1385,7 +1385,7 @@ describe("generated roll budgets", () => {
     expect(integer).toHaveBeenCalledTimes(2);
   });
 
-  test("minimum, maximum and export evaluations truncate at the pool budget", () => {
+  test("unsupported reroll and explosion statistics do not affect export", () => {
     const minRoll = () => {
       const settings = new RollSettings({
         limits: { maxGeneratedRolls: 1 },
@@ -1407,13 +1407,13 @@ describe("generated roll budgets", () => {
       return new Roll("d6!:2", settings);
     };
 
-    expect(minRoll().minTotal).toBe(1);
-    expect(roll().maxTotal).toBe(12);
+    expect(minRoll().minTotal).toBeNull();
+    expect(roll().maxTotal).toBeNull();
     expect(roll().export("object")).toMatchObject({
       total: 1,
-      minTotal: 1,
-      maxTotal: 12,
-      averageTotal: 6.5,
+      minTotal: null,
+      maxTotal: null,
+      averageTotal: null,
     });
   });
 });

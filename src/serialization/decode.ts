@@ -353,7 +353,9 @@ function rollData(value: unknown, path: string): RollData {
   result(data.result, `${path}.result`);
 
   for (const total of ["total", "minTotal", "maxTotal", "averageTotal"]) {
-    number(data[total], `${path}.${total}`);
+    if (total === "total" || data[total] !== null) {
+      number(data[total], `${path}.${total}`);
+    }
   }
 
   return data as unknown as RollData;

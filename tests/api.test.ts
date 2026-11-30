@@ -18,6 +18,7 @@ import {
 import * as index from "../src/index.js";
 import type { ExpressionResult, NumberResult } from "../src/results/types.js";
 import * as decodeModule from "../src/serialization/decode.js";
+import * as serialization from "../src/serialization/index.js";
 import type { RollData } from "../src/serialization/formats.js";
 
 const d6 = createDie("standard", [createNumber(6)]);
@@ -41,6 +42,26 @@ function fakeSettings() {
 }
 
 describe("Roller", () => {
+  test("exposes values through the root and serialization entry points", () => {
+    const namespaces = [
+      index,
+      index.ast,
+      index.dice,
+      index.engines,
+      index.errors,
+      index.modifiers,
+      index.presenters,
+      index.results,
+      serialization,
+    ];
+
+    for (const namespace of namespaces) {
+      expect(
+        Object.values(namespace).every((value) => value !== undefined),
+      ).toBe(true);
+    }
+  });
+
   test("parses notation with its limits", () => {
     const roller = new Roller({ limits: { maxQty: 10 } });
 
@@ -265,15 +286,15 @@ describe("Roll", () => {
     expect(result.expression).toBe(result.result.node);
   });
 
-  test("min / max totals are evaluated once, lazily", () => {
+  test("statistics use the existing result without re-evaluating the expression", () => {
     const { settings, evaluate } = fakeSettings();
     const result = new Roll("4d6", settings);
 
     expect(evaluate).toHaveBeenCalledTimes(1);
     expect(result.averageTotal).toBe(14);
-    expect(result.minTotal).toBe(4);
-    expect(result.maxTotal).toBe(24);
-    expect(evaluate).toHaveBeenCalledTimes(3);
+    expect(result.minTotal).toBe(14);
+    expect(result.maxTotal).toBe(14);
+    expect(evaluate).toHaveBeenCalledTimes(1);
   });
 
   test("the first description is found", () => {

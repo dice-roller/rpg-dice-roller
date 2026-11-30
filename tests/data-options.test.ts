@@ -55,7 +55,7 @@ describe("roll data options", () => {
     expect(roller.history).toHaveLength(1);
   });
 
-  test("lazy extrema use the snapshot and report missing data in a newly selected branch", () => {
+  test("unsupported conditional statistics do not select an unexecuted branch", () => {
     const { engine } = sequenceEngine([-0x8000_0000]);
     const result = new Roll("(1d6=1) ? ($low) : ($high)", {
       engine,
@@ -63,8 +63,9 @@ describe("roll data options", () => {
     });
 
     expect(result.total).toBe(3);
-    expect(result.minTotal).toBe(3);
-    expect(() => result.maxTotal).toThrow("$high");
+    expect(result.minTotal).toBeNull();
+    expect(result.maxTotal).toBeNull();
+    expect(result.averageTotal).toBeNull();
   });
 
   test("engine derivation retains defaults and engine/data overrides combine", () => {

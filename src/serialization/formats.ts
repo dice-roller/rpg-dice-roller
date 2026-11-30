@@ -28,9 +28,9 @@ export interface RollData {
   readonly notation: string;
   readonly result: ExpressionResult;
   readonly total: number;
-  readonly minTotal: number;
-  readonly maxTotal: number;
-  readonly averageTotal: number;
+  readonly minTotal: number | null;
+  readonly maxTotal: number | null;
+  readonly averageTotal: number | null;
 }
 
 /** A roll history. */
@@ -83,7 +83,7 @@ export type NonFiniteNumber = keyof typeof NON_FINITE_NUMBERS;
  */
 export type EncodedNumber = number | { readonly $number: NonFiniteNumber };
 
-/** The data with every number (except literal ones, like `version`) as an `EncodedNumber`. */
+/** The data with every number encoded as an `EncodedNumber`; `null` values stay `null`. */
 export type Encoded<T> = T extends number
   ? number extends T
     ? EncodedNumber

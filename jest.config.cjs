@@ -16,10 +16,10 @@ module.exports = {
   },
   coverageThreshold: {
     global: {
-      statements: 99.19,
-      branches: 97.49,
-      functions: 93.83,
-      lines: 99.17,
+      statements: 99.55,
+      branches: 98.07,
+      functions: 98.81,
+      lines: 99.58,
     },
   },
   collectCoverageFrom: [
