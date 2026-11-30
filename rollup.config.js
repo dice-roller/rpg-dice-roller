@@ -24,7 +24,7 @@ const plugins = (minify = false) => [
     include: ["src/**/*.ts"],
     exclude: ["tests/**"],
     noEmitOnError: true,
-    sourceMap: analyze,
+    sourceMap: analyze && minify,
   }),
   // resolve third party library imports
   nodeResolve(),
@@ -41,8 +41,9 @@ const plugins = (minify = false) => [
   }),
 ];
 
-// Generate reports only when explicitly requested, using source maps for
-// accurate attribution of minified code. Analysis builds stay out of dist.
+// Generate reports only when explicitly requested. Use source maps for UMD
+// attribution, and per-module compression estimates for the unminified ESM.
+// Analysis builds stay out of dist.
 const reports = (format) =>
   analyze
     ? [
@@ -50,16 +51,16 @@ const reports = (format) =>
           filename: `${reportDir}/stats-${format}.html`,
           title: `RPG Dice Roller – ${format.toUpperCase()}`,
           template: "treemap",
-          gzipSize: true,
-          brotliSize: true,
-          sourcemap: true,
+          gzipSize: format === "esm",
+          brotliSize: format === "esm",
+          sourcemap: format === "umd",
         }),
         visualizer({
           filename: `${reportDir}/stats-${format}.json`,
           template: "raw-data",
-          gzipSize: true,
-          brotliSize: true,
-          sourcemap: true,
+          gzipSize: format === "esm",
+          brotliSize: format === "esm",
+          sourcemap: format === "umd",
         }),
       ]
     : [];
@@ -71,7 +72,6 @@ export default [
     output: {
       file: outputPath("esm"),
       format: "esm",
-      sourcemap: analyze,
     },
     plugins: [...plugins(), ...reports("esm")],
     external: [/^pure-rand(\/.*)?$/],
