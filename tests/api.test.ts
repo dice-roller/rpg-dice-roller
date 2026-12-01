@@ -99,7 +99,7 @@ describe("Roller", () => {
     const roller = new Roller();
 
     expect(roller.dice).toBeInstanceOf(dice.DieRegistry);
-    expect(roller.modifiers.handlers).toHaveLength(12);
+    expect(roller.modifiers.handlers).toHaveLength(13);
     expect(roller.presenter).toBe(presenters.defaultTextPresenter);
   });
 

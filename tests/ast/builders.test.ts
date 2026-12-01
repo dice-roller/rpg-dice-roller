@@ -13,6 +13,7 @@ import {
   fn,
   group,
   keep,
+  map,
   max,
   min,
   negate,
@@ -60,6 +61,12 @@ describe("builders match the parser", () => {
     ["(2+3)d6", pool(paren(binary("+", 2, 3)), 6)],
     ["4d(2+3)", pool(4, paren(binary("+", 2, 3)))],
     ["4d6kh3", pool(4, 6, { modifiers: [keep("h", 3)] })],
+    [
+      "4d6map($$value*2)",
+      pool(4, 6, {
+        modifiers: [map(binary("*", reference("system", "value"), 2))],
+      }),
+    ],
     ["4d6k3", pool(4, 6, { modifiers: [keep("h", 3)] })],
     ["4d6d1", pool(4, 6, { modifiers: [drop("l")] })],
     ["4d6dh2", pool(4, 6, { modifiers: [drop("h", 2)] })],
@@ -462,6 +469,7 @@ describe("invalid input", () => {
     ["keep(1.5)", () => keep("h", 1.5)],
     ["drop(-1)", () => drop("l", -1)],
     ["keep(invalid expression)", () => keep("h", {} as ExpressionNode)],
+    ["map(invalid expression)", () => map({} as ExpressionNode)],
     ["drop(invalid expression)", () => drop("l", {} as ExpressionNode)],
     ["drop('x')", () => drop("x" as "h")],
     [

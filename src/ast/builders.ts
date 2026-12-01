@@ -31,6 +31,7 @@ import {
   createFunction,
   createGroup,
   createKeep,
+  createMap,
   createMax,
   createMin,
   createNumber,
@@ -68,6 +69,7 @@ import type {
   FunctionNode,
   GroupNode,
   KeepNode,
+  MapNode,
   MathFunctionName,
   MaxNode,
   MinNode,
@@ -385,6 +387,11 @@ export function keep(
   return typeof qty === "number"
     ? createKeep(validEnd, positiveInteger(qty))
     : createComputedKeep(validEnd, expression(qty));
+}
+
+/** Map each die or group member through an expression. */
+export function map(expressionInput: ExpressionInput): MapNode {
+  return createMap(expression(expressionInput));
 }
 
 /**

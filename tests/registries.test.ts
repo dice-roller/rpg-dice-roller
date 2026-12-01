@@ -127,12 +127,13 @@ describe("ModifierRegistry", () => {
       ["explode", 4],
       ["re-roll", 5],
       ["unique", 6],
-      ["keep", 7],
-      ["drop", 8],
-      ["target", 9],
-      ["critical-success", 10],
-      ["critical-failure", 11],
-      ["sort", 12],
+      ["map", 7],
+      ["keep", 8],
+      ["drop", 9],
+      ["target", 10],
+      ["critical-success", 11],
+      ["critical-failure", 12],
+      ["sort", 13],
     ]);
   });
 
@@ -211,7 +212,7 @@ describe("ModifierRegistry", () => {
 
     expect(custom.remove("keep")).toBe(true);
     expect(custom.has("keep")).toBe(false);
-    expect(custom.handlers).toHaveLength(11);
+    expect(custom.handlers).toHaveLength(12);
     expect(() => custom.getOrThrow("keep")).toThrow(EvaluationError);
     expect(custom.remove("keep")).toBe(false);
     expect(registry.has("keep")).toBe(true);
@@ -236,6 +237,7 @@ describe("ModifierRegistry", () => {
   });
 
   test.each<[ModifierName, string | undefined]>([
+    ["map", undefined],
     ["keep", "flatten"],
     ["drop", "flatten"],
     ["sort", "each-pool"],

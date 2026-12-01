@@ -94,6 +94,16 @@ describe("roll ranges", () => {
     expect(roll.maxTotal).toBeNull();
   });
 
+  test.each(["2d6map($$value * $$value)", "{d6}map($$value * 2)"])(
+    "does not estimate mapped outcomes for %s",
+    (notation) => {
+      const roll = new Roll(notation);
+
+      expect(roll.minTotal).toBeNull();
+      expect(roll.maxTotal).toBeNull();
+    },
+  );
+
   test("keeps zero as a valid statistic", () => {
     const roll = new Roll("0");
 

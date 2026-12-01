@@ -222,7 +222,8 @@ export type ModifierNode =
   | CriticalFailureNode
   | SortNode
   | MaxNode
-  | MinNode;
+  | MinNode
+  | MapNode;
 
 /** The `name` of every modifier node. */
 export type ModifierName = ModifierNode["name"];
@@ -363,4 +364,11 @@ export interface MinNode {
   readonly type: "modifier";
   readonly name: "min";
   readonly value: number;
+}
+
+/** `map(expression)`. */
+export interface MapNode {
+  readonly type: "modifier";
+  readonly name: "map";
+  readonly expression: ExpressionNode;
 }

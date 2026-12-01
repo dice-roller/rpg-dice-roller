@@ -29,6 +29,7 @@ import type {
   FunctionNode,
   GroupNode,
   KeepNode,
+  MapNode,
   MathFunctionName,
   MaxNode,
   MinNode,
@@ -361,4 +362,8 @@ export function createMax(value: number): MaxNode {
 
 export function createMin(value: number): MinNode {
   return { type: "modifier", name: "min", value };
+}
+
+export function createMap(expression: ExpressionNode): MapNode {
+  return { type: "modifier", name: "map", expression };
 }

@@ -17,6 +17,7 @@ import type {
   ParenResult,
   PoolResult,
   ReferenceResult,
+  ScoredItem,
   UnaryResult,
 } from "../../src/results/types.js";
 import { Roll } from "../../src/Roll.js";
@@ -37,7 +38,11 @@ class HookPresenter extends TreePresenter<string> {
     return `pool(${result.rolls.map((die) => this.die(die, result)).join(", ")})`;
   }
   protected die(result: DieResult, _pool: PoolResult): string {
-    return `die(${result.value})`;
+    const mapped = this.mappedResult(result);
+
+    return mapped === undefined
+      ? `die(${result.value})`
+      : `die(${result.value}, ${mapped})`;
   }
   protected group(): string {
     return "group";
@@ -155,6 +160,18 @@ describe("TreePresenter", () => {
   test("a roll goes to roll()", () => {
     expect(presenter.present(roll(sum))).toBe(
       "roll(binary(pool(die(3), die(4)) + number(2)))",
+    );
+  });
+
+  test("mapped die expressions are available for tree traversal", () => {
+    const mapped: DieResult & ScoredItem = { ...die(3), mapResult: pool };
+    const mappedPool = {
+      ...pool,
+      rolls: [mapped, die(4)],
+    } satisfies PoolResult;
+
+    expect(presenter.present(mappedPool)).toBe(
+      "pool(die(3, pool(die(3), die(4))), die(4))",
     );
   });
 
