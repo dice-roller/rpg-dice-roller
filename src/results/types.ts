@@ -30,6 +30,8 @@ export interface ScoredItem {
   readonly useInTotal: boolean;
   /** Semantic markers for presenters; setting a flag alone does not change the total. */
   readonly flags: readonly ResultFlag[];
+  /** The evaluated expression used to map this item, including any nested rolls. */
+  readonly mapResult?: ExpressionResult;
 }
 
 /** A result for an expression node; individual dice and group members are nested within it. */

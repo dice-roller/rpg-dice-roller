@@ -12,6 +12,117 @@ const finished: ConciseRollData = {
 };
 
 describe("concise roll import", () => {
+  test("restores supplied map expressions without rerolling nested dice", () => {
+    const source = new Roll("d6map($$value * 1d4)");
+    if (source.result.type !== "pool") {
+      throw new Error("Expected a mapped pool result");
+    }
+    const [die] = source.result.rolls;
+    if (!die.mapResult) {
+      throw new Error("Expected a stored map expression result");
+    }
+    const next = jest.fn(() => {
+      throw new Error("Unexpected random draw");
+    });
+    const restored = Roll.import(
+      {
+        notation: source.notation,
+        rolls: [
+          [
+            {
+              value: die.value,
+              initialValue: die.initialValue,
+              mapResult: die.mapResult,
+            },
+          ],
+        ],
+      },
+      { engine: { next } },
+    );
+
+    expect(restored.result).toEqual(source.result);
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  test("restores mapped group member expressions without rerolling nested dice", () => {
+    const source = new Roll("{d6}map($$value * 1d4)");
+    if (source.result.type !== "group") {
+      throw new Error("Expected a mapped group result");
+    }
+    const [member] = source.result.members;
+    if (!member.mapResult || member.result.type !== "pool") {
+      throw new Error("Expected a stored group map expression result");
+    }
+    const next = jest.fn(() => {
+      throw new Error("Unexpected random draw");
+    });
+    const restored = Roll.import(
+      {
+        notation: source.notation,
+        rolls: [[member.result.rolls[0].initialValue]],
+        groups: {
+          0: {
+            members: {
+              0: {
+                value: member.value,
+                calculationValue: member.calculationValue,
+                mapResult: member.mapResult,
+              },
+            },
+          },
+        },
+      },
+      { engine: { next } },
+    );
+
+    expect(restored.result).toEqual(source.result);
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  test("restores mapped group member expressions without rerolling nested dice", () => {
+    const source = new Roll("{d6}map($$value * 1d4)");
+    if (source.result.type !== "group") {
+      throw new Error("Expected a mapped group result");
+    }
+    const [member] = source.result.members;
+    if (!member.mapResult || member.result.type !== "pool") {
+      throw new Error("Expected a stored group map expression result");
+    }
+    const next = jest.fn(() => {
+      throw new Error("Unexpected random draw");
+    });
+    const restored = Roll.import(
+      {
+        notation: source.notation,
+        rolls: [[member.result.rolls[0].initialValue]],
+        groups: {
+          0: {
+            members: {
+              0: {
+                value: member.value,
+                calculationValue: member.calculationValue,
+                mapResult: member.mapResult,
+              },
+            },
+          },
+        },
+      },
+      { engine: { next } },
+    );
+
+    expect(restored.result).toEqual(source.result);
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  test("rejects malformed concise map expression results", () => {
+    expect(() =>
+      Roll.import({
+        notation: "d6map($$value)",
+        rolls: [[{ value: 2, mapResult: "invalid" }]],
+      } as never),
+    ).toThrow(ImportError);
+  });
+
   test.each([
     finished,
     JSON.stringify(finished),

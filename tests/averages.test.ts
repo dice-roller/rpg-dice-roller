@@ -54,6 +54,17 @@ describe("roll averages", () => {
     expect(integer).toHaveBeenCalledTimes(1);
   });
 
+  test.each(["2d6map($$value * $$value)", "{d6}map($$value * 2)"])(
+    "does not estimate mapped outcomes for %s",
+    (notation) => {
+      const roll = new Roll(notation);
+
+      expect(roll.minTotal).toBeNull();
+      expect(roll.maxTotal).toBeNull();
+      expect(roll.averageTotal).toBeNull();
+    },
+  );
+
   test("rejects malformed or non-finite cached result values", () => {
     const pool = new Roll("d6").result;
 

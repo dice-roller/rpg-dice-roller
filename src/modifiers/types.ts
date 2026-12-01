@@ -1,13 +1,18 @@
 import type {
   ComputedDropNode,
   ComputedKeepNode,
+  ExpressionNode,
   ModifierName,
   ModifierNode,
 } from "../ast/nodes.js";
 import type { ResolvedDie } from "../dice/types.js";
 import type { EvaluationDrawRequest } from "../evaluator/EvaluationDrawRequest.js";
 import type { RollContext } from "../evaluator/RollContext.js";
-import type { DieResult, ScoredItem } from "../results/types.js";
+import type {
+  DieResult,
+  ExpressionResult,
+  ScoredItem,
+} from "../results/types.js";
 
 /** What a modifier can be attached to. */
 export type ModifierTarget = "pool" | "group";
@@ -21,6 +26,11 @@ export interface ModifierInput<N extends ModifierNode = ModifierNode> {
   readonly modifier: N;
   /** Roll mode, random generator, and safety limits for this evaluation. */
   readonly ctx: RollContext;
+  /** Evaluates an expression in an immutable child scope of the current context. */
+  readonly evaluateExpression?: (
+    node: ExpressionNode,
+    bindings: Readonly<Record<string, unknown>>,
+  ) => Generator<EvaluationDrawRequest, ExpressionResult, number>;
   /** The pool's die (pools only). */
   readonly die?: ResolvedDie;
   /** Rolls one more die of the pool, or returns `undefined` when its per-pool budget is spent. Initial dice are excluded; repeating handlers must handle exhaustion and keep the results rolled so far. */

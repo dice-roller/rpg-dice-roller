@@ -758,6 +758,38 @@ describe("options", () => {
   });
 });
 
+describe("mapped results", () => {
+  test("shows mapped group values instead of the original member totals", () => {
+    expect(rollWith("{d6}map($$value * 2)", [3]).result).toMatchObject({
+      type: "group",
+      members: [{ value: 6, mapResult: { value: 6 } }],
+    });
+    expect(
+      new TextPresenter().present(rollWith("{d6}map($$value * 2)", [3]).result),
+    ).toBe("{6}");
+  });
+
+  test("shows nested map rolls with expanded inline presentation", () => {
+    const presenter = new TextPresenter({ expandInlineRolls: true });
+    const pool = rollWith("d6map($$value * 1d4)", [2, 3]).result;
+    const group = rollWith("{d6}map($$value * 1d4)", [2, 3]).result;
+
+    expect(presenter.present(pool)).toBe("(map die 1: $$value*[3] = 6) -> [6]");
+    expect(presenter.present(group)).toBe(
+      "(map member 1: $$value*[3] = 6) -> {6}",
+    );
+  });
+
+  test("finds nested modifier-argument rolls inside mapped group expressions", () => {
+    const presenter = new TextPresenter({ expandInlineRolls: true });
+    const result = rollWith("d6map({4, 5}kh(1d4))", [3, 2]).result;
+    const output = presenter.present(result);
+
+    expect(output).toContain("map die 1:");
+    expect(output).toContain("[2]");
+  });
+});
+
 describe("histories", () => {
   test("rolls are joined with the separator", () => {
     const history = new RollHistory();

@@ -72,6 +72,8 @@ export function modifierToNotation(modifier: ModifierNode): string {
       return `max${modifier.value}`;
     case "min":
       return `min${modifier.value}`;
+    case "map":
+      return `map(${write(modifier.expression)})`;
   }
 }
 

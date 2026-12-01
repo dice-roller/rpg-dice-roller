@@ -53,6 +53,7 @@ import type {
 import type { EvaluationDrawRequest } from "./EvaluationDrawRequest.js";
 import { functions, negate, operators } from "./math.js";
 import type { RollContext } from "./RollContext.js";
+import { withSystemBindings } from "./RollContext.js";
 import { resolveReference } from "./roll-input-data.js";
 import { AsyncEvaluationDriver } from "./AsyncEvaluationDriver.js";
 import { SyncEvaluationDriver } from "./SyncEvaluationDriver.js";
@@ -188,10 +189,9 @@ export class Evaluator {
     const selectedBranch = condition.value === 0 ? "false" : "true";
     const branch =
       selectedBranch === "true" ? node.trueBranch : node.falseBranch;
-    const branchContext: RollContext = {
-      ...ctx,
-      system: Object.freeze({ ...ctx.system, condition: condition.value }),
-    };
+    const branchContext = withSystemBindings(ctx, {
+      condition: condition.value,
+    });
     let selectedResult: ExpressionResult;
 
     if (branch === null) {
@@ -211,6 +211,14 @@ export class Evaluator {
       selectedBranch,
       selectedResult,
     };
+  }
+
+  private evaluateScopedExpression(
+    node: ExpressionNode,
+    ctx: RollContext,
+    bindings: Readonly<Record<string, unknown>>,
+  ): Generator<EvaluationDrawRequest, ExpressionResult, number> {
+    return this.evaluateGenerator(node, withSystemBindings(ctx, bindings));
   }
 
   protected evaluateReference(
@@ -402,7 +410,12 @@ export class Evaluator {
       if (resolved.argument) {
         modifierArguments.push(resolved.argument);
       }
-      const input: ModifierInput = { modifier: resolved.modifier, ctx };
+      const input: ModifierInput = {
+        modifier: resolved.modifier,
+        ctx,
+        evaluateExpression: (expression, bindings) =>
+          this.evaluateScopedExpression(expression, ctx, bindings),
+      };
 
       if (handler.groupHandling === "flatten" && members.length === 1) {
         const updatedMembers: GroupMemberResult[] = [];
@@ -724,6 +737,8 @@ export class Evaluator {
       modifiedItems = yield* this.runHandler(handler, modifiedItems, {
         ...input,
         modifier: resolved.modifier,
+        evaluateExpression: (expression, bindings) =>
+          this.evaluateScopedExpression(expression, input.ctx, bindings),
       });
     }
 
@@ -890,6 +905,10 @@ function withMemberResult(
   member: GroupMemberResult,
   result: ExpressionResult,
 ): GroupMemberResult {
+  if (member.mapResult) {
+    return { ...member, result };
+  }
+
   if (result.value === member.value) {
     return { ...member, result };
   }

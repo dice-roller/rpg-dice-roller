@@ -7,6 +7,7 @@ import type {
   DieNode,
   ExpressionNode,
   ExpressionNodeType,
+  MapNode,
   MathFunctionName,
   ModifierName,
   ModifierNode,
@@ -21,6 +22,7 @@ import {
   drop,
   explode,
   keep,
+  map,
   paren,
   reference,
   reRoll,
@@ -94,9 +96,12 @@ assertType<
     | "sort"
     | "max"
     | "min"
+    | "map"
   >
 >();
 assertType<Equals<ModifierNodeOf<"keep">["end"], "h" | "l">>();
+assertType<Equals<ModifierNodeOf<"map">, MapNode>>();
+accepts<MapNode>(map(reference("system", "value")));
 assertType<Equals<ModifierNodeOf<"explode">["limit"], number | undefined>>();
 assertType<Equals<ModifierNodeOf<"explode">["amount"], number | undefined>>();
 assertType<

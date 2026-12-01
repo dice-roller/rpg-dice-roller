@@ -283,6 +283,10 @@ function validateModifierStructure(value: unknown): void {
     case "sort":
       valid = modifier.direction === "a" || modifier.direction === "d";
       break;
+    case "map":
+      validateNode(modifier.expression);
+      valid = true;
+      break;
     case "min":
     case "max":
       valid = typeof modifier.value === "number";

@@ -299,6 +299,13 @@ NonTargetModifier
   / SortModifier
   / MaxModifier
   / MinModifier
+  / MapModifier
+
+// `map(expression)`
+MapModifier
+  = "map" "(" _ expression:Expression _ ")" {
+    return ast.createMap(expression);
+  }
 
 // `!`, `!!` (compound), `!p` (penetrate), with optional additional-roll limit and amount
 ExplodeModifier
@@ -307,7 +314,7 @@ ExplodeModifier
   }
 
 ExplodeMatchingBatchModifier
-  = "!m" limit:ModifierLimit? comparePoint:ComparePoint? failureComparePoint:("f" @ComparePoint)? {
+  = "!m" !"a" limit:ModifierLimit? comparePoint:ComparePoint? failureComparePoint:("f" @ComparePoint)? {
     return ast.createExplodeMatchingBatch(comparePoint ?? undefined, limit ?? undefined, failureComparePoint ?? undefined);
   }
 

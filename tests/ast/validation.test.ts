@@ -13,6 +13,7 @@ import {
   fn,
   group,
   keep,
+  map,
   max,
   min,
   negate,
@@ -57,6 +58,7 @@ const validModifiers = [
   ["sort", sort("a")],
   ["min", min(1)],
   ["max", max(6)],
+  ["map", map(1)],
   ["critical-success", criticalSuccess()],
   ["critical-failure", criticalFailure()],
 ] as const;
@@ -402,6 +404,18 @@ describe("expression validation", () => {
     ).toThrow(
       new ValidationError("A number node must contain a numeric value"),
     );
+  });
+
+  test.each([
+    ["missing expression", { ...map(1), expression: null }],
+    [
+      "malformed nested expression",
+      { ...map(1), expression: { type: "number", value: "two" } },
+    ],
+  ])("recursively validates a map with %s", (_name, modifier) => {
+    expect(() =>
+      validateExpression(pool(1, 6, { modifiers: [modifier as never] })),
+    ).toThrow(ValidationError);
   });
 
   test("validates a skipped branch without rolling dice or invoking modifiers", () => {

@@ -8,6 +8,7 @@ import {
   createExplode,
   createExplodeMatchingBatch,
   createKeep,
+  createMap,
   createMax,
   createMin,
   createNumber,
@@ -113,6 +114,7 @@ const modifierNodes: ModifierNode[] = [
   ]),
   createSort("a"),
   createSort("d"),
+  createMap(parser.parse("$$value*$$index")),
   ...values.flatMap((value) => [createMax(value), createMin(value)]),
 ];
 
@@ -171,6 +173,10 @@ const notations = [
   "d20cs>18cf<3",
   "4d6sd",
   "4d6max5min-2",
+  "4d6map($$value*$$index+$$count)",
+  "4d8map(($$value>=7)?($$value+$$condition):($$value-$$condition))",
+  "4d8map($$value*4d(2*3))",
+  "{4d6, 3d8}map(max($$value, 3))",
   "{4d6+2d8, 3d20}k1",
   "2+3*4^2",
   "2^3^2",

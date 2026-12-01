@@ -10,6 +10,7 @@ import type {
   ParenResult,
   PoolResult,
   ReferenceResult,
+  ScoredItem,
   UnaryResult,
 } from "../results/types.js";
 import type { Roll } from "../Roll.js";
@@ -30,7 +31,7 @@ import type { Presenter } from "./Presenter.js";
  * Direct subclasses must implement `comparison()` and `conditional()` as well as the other hooks.
  * References default to the presenter's numeric rendering; subclasses
  * can override `reference()`. Subclasses of `TextPresenter` inherit implementations and can
- * override them.
+ * override them. Use `mappedResult()` to visit an item's retained map expression, when present.
  *
  * @typeParam T the output type
  */
@@ -72,6 +73,11 @@ export abstract class TreePresenter<T> implements Presenter<T> {
       case "reference":
         return this.reference(result);
     }
+  }
+
+  /** Visits the retained map expression for a die or group member, if present. */
+  protected mappedResult(item: ScoredItem): T | undefined {
+    return item.mapResult ? this.visit(item.mapResult) : undefined;
   }
 
   protected abstract history(history: RollHistory): T;

@@ -1287,6 +1287,28 @@ describe("invalid data", () => {
   });
 });
 
+describe("mapped result serialization", () => {
+  test.each(["object", "json", "base64"] as const)(
+    "round-trips nested map results through the %s format",
+    (format) => {
+      const source = new Roll("2d6map($$value * 1d4)", seeded());
+
+      expect(Roll.import(source.export(format)).result).toEqual(source.result);
+    },
+  );
+
+  test("rejects malformed full map expression results", () => {
+    const data = dataOf("d6map($$value)") as unknown as {
+      result: { rolls: { mapResult: { value: unknown } }[] };
+    };
+    data.result.rolls[0].mapResult.value = "invalid";
+
+    expect(() => Roll.import(JSON.stringify(data))).toThrow(
+      "Invalid import data at data.result.rolls[0].mapResult.value: expected a number",
+    );
+  });
+});
+
 describe("encode()", () => {
   test("defaults to an encoded object and supports each explicit format", () => {
     const data = toRollData(new Roll("1/0", seeded()));

@@ -684,7 +684,7 @@ exports[`parser regression diagnostics unterminated shorthand conditional retain
       "offset": 9,
     },
   },
-  "formatted": "Error: Expected "!", "!=", "!m", ")", "**", "<", "<=", "<>", "=", ">", ">=", "^", "cf", "cs", "d", "k", "max", "min", "r", "s", "u", [%*/], [+\\-], [<>], or whitespace but end of input found.
+  "formatted": "Error: Expected "!", "!=", "!m", ")", "**", "<", "<=", "<>", "=", ">", ">=", "^", "cf", "cs", "d", "k", "map", "max", "min", "r", "s", "u", [%*/], [+\\-], [<>], or whitespace but end of input found.
  --> notation:1:10
   |
 1 | (2) ?:(d6
@@ -694,7 +694,7 @@ exports[`parser regression diagnostics unterminated shorthand conditional retain
     "line": 1,
     "offset": 9,
   },
-  "message": "Invalid notation "(2) ?:(d6": Expected "!", "!=", "!m", ")", "**", "<", "<=", "<>", "=", ">", ">=", "^", "cf", "cs", "d", "k", "max", "min", "r", "s", "u", [%*/], [+\\-], [<>], or whitespace but end of input found.",
+  "message": "Invalid notation "(2) ?:(d6": Expected "!", "!=", "!m", ")", "**", "<", "<=", "<>", "=", ">", ">=", "^", "cf", "cs", "d", "k", "map", "max", "min", "r", "s", "u", [%*/], [+\\-], [<>], or whitespace but end of input found.",
 }
 `;
 

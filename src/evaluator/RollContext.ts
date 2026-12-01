@@ -95,29 +95,47 @@ export function createRollContext(
   };
 }
 
+/** Returns a child context whose copied system bindings shadow the parent bindings. */
+export function withSystemBindings(
+  ctx: RollContext,
+  bindings: Readonly<Record<string, unknown>>,
+): RollContext {
+  return {
+    ...ctx,
+    system: copySystemBindings(bindings, ctx.system),
+  };
+}
+
 function copySystemBindings(
   bindings: Readonly<Record<string, unknown>> = {},
+  inherited?: Readonly<Record<string, unknown>>,
 ): Readonly<Record<string, unknown>> {
   const copied = Object.create(null) as Record<string, unknown>;
 
   try {
-    for (const key of Reflect.ownKeys(bindings)) {
-      if (typeof key !== "string") {
-        throw new ValidationError("System bindings must use string names");
+    for (const source of [inherited, bindings]) {
+      if (source === undefined) {
+        continue;
       }
 
-      const descriptor = Object.getOwnPropertyDescriptor(bindings, key);
+      for (const key of Reflect.ownKeys(source)) {
+        if (typeof key !== "string") {
+          throw new ValidationError("System bindings must use string names");
+        }
 
-      if (descriptor === undefined || !("value" in descriptor)) {
-        throw new ValidationError("System bindings cannot use accessors");
+        const descriptor = Object.getOwnPropertyDescriptor(source, key);
+
+        if (descriptor === undefined || !("value" in descriptor)) {
+          throw new ValidationError("System bindings cannot use accessors");
+        }
+
+        Object.defineProperty(copied, key, {
+          value: descriptor.value,
+          enumerable: true,
+          writable: false,
+          configurable: true,
+        });
       }
-
-      Object.defineProperty(copied, key, {
-        value: descriptor.value,
-        enumerable: true,
-        writable: false,
-        configurable: false,
-      });
     }
   } catch (error) {
     if (error instanceof ValidationError) {

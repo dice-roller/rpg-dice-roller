@@ -8,6 +8,7 @@ import {
   createExplode,
   createExplodeMatchingBatch,
   createKeep,
+  createMap,
   createMax,
   createMin,
   createReRoll,
@@ -115,6 +116,19 @@ describe("modifiers", () => {
     ["4d6max5", createMax(5)],
     ["4d6min2", createMin(2)],
     ["4d6min-1.5", createMin(-1.5)],
+    ["4d6map($$value*2)", createMap(parser.parse("$$value*2"))],
+    [
+      "4d8map(($$value>=7)?($$value+$$condition):($$value-$$condition))",
+      createMap(
+        parser.parse(
+          "($$value>=7)?($$value+$$condition):($$value-$$condition)",
+        ),
+      ),
+    ],
+    [
+      "4d6map(2d6map($$value*$$index))",
+      createMap(parser.parse("2d6map($$value*$$index)")),
+    ],
   ])("%s", (notation, expected) => {
     expect(modifiersOf(notation)[0]).toEqual(expected);
   });
@@ -131,6 +145,24 @@ describe("modifiers", () => {
     expect(modifiersOf("4d6k1min2k3")).toEqual([
       createKeep("h", 3),
       createMin(2),
+    ]);
+  });
+
+  test("a repeated map uses the last expression at its first position", () => {
+    expect(modifiersOf("4d6min1map($$value)kh1map($$index)")).toEqual([
+      createMin(1),
+      createMap(parser.parse("$$index")),
+      createKeep("h", 1),
+    ]);
+  });
+
+  test("a map after a plain explode is not read as a matching-batch modifier", () => {
+    expect(modifiersOf("4d6!map($$value)")).toEqual([
+      createExplode(false, false),
+      createMap(parser.parse("$$value")),
+    ]);
+    expect(modifiersOf("4d6!mf=1")).toEqual([
+      createExplodeMatchingBatch(undefined, undefined, cp("=", 1)),
     ]);
   });
 
@@ -274,7 +306,15 @@ describe("modifiers", () => {
 
   test("roll groups take modifiers", () => {
     expect(modifiersOf("{4d6+2d8, 3d20}k1")).toEqual([createKeep("h", 1)]);
+    expect(modifiersOf("{4d6, 3d20}map($$value)")).toEqual([
+      createMap(parser.parse("$$value")),
+    ]);
   });
+
+  test.each(["4d6map()", "4d6map($$value ? 1 : 0)", "4d6map($$value * )"])(
+    "rejects malformed map expression in %s",
+    (notation) => expect(() => parser.parse(notation)).toThrow(),
+  );
 
   test.each(["=", "!=", "<>", "<", ">", "<=", ">="] as const)(
     "compare operator %s",

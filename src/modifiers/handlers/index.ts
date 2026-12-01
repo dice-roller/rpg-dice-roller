@@ -5,6 +5,7 @@ import { dropHandler } from "./drop.js";
 import { explodeHandler } from "./explode.js";
 import { explodeMatchingBatchHandler } from "./explode-matching-batch.js";
 import { keepHandler } from "./keep.js";
+import { mapHandler } from "./map.js";
 import { maxHandler } from "./max.js";
 import { minHandler } from "./min.js";
 import { reRollHandler } from "./re-roll.js";
@@ -19,6 +20,7 @@ export {
   explodeHandler,
   explodeMatchingBatchHandler,
   keepHandler,
+  mapHandler,
   maxHandler,
   minHandler,
   reRollHandler,
@@ -37,6 +39,7 @@ export const builtInModifierHandlers: readonly ModifierHandler[] =
       explodeHandler,
       reRollHandler,
       uniqueHandler,
+      mapHandler,
       keepHandler,
       dropHandler,
       targetHandler,

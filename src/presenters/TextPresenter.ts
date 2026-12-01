@@ -36,7 +36,11 @@ function containsDice(result: ExpressionResult): boolean {
       return true;
     case "group":
       return (
-        result.members.some(({ result }) => containsDice(result)) ||
+        result.members.some(
+          ({ result, mapResult }) =>
+            containsDice(result) ||
+            (mapResult !== undefined && containsDice(mapResult)),
+        ) ||
         (result.modifierArguments?.some(({ result }) => containsDice(result)) ??
           false)
       );
@@ -174,6 +178,18 @@ export class TextPresenter extends TreePresenter<string> {
     }
 
     parameters.push(
+      ...result.rolls.flatMap((roll, index) => {
+        const mapResult = roll.mapResult;
+
+        return mapResult && containsDice(mapResult)
+          ? [
+              `map die ${index + 1}: ${this.visit(mapResult)} = ${this.formatNumber(mapResult.value)}`,
+            ]
+          : [];
+      }),
+    );
+
+    parameters.push(
       ...this.modifierArgumentParameters(
         result.modifierArguments,
         result.node.modifiers,
@@ -201,6 +217,18 @@ export class TextPresenter extends TreePresenter<string> {
     const parameters = this.modifierArgumentParameters(
       result.modifierArguments,
       result.node.modifiers,
+    );
+
+    parameters.unshift(
+      ...result.members.flatMap((member, index) => {
+        const mapResult = member.mapResult;
+
+        return mapResult && containsDice(mapResult)
+          ? [
+              `map member ${index + 1}: ${this.visit(mapResult)} = ${this.formatNumber(mapResult.value)}`,
+            ]
+          : [];
+      }),
     );
 
     return parameters.length > 0
@@ -231,7 +259,9 @@ export class TextPresenter extends TreePresenter<string> {
 
   /** A group member: `[3, 5]+2`, or `([3, 5]+2)*` with flags. */
   protected member(member: GroupMemberResult): string {
-    const inner = this.visit(member.result);
+    const inner = member.mapResult
+      ? this.formatNumber(member.value)
+      : this.visit(member.result);
 
     return member.flags.length === 0
       ? inner

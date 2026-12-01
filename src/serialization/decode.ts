@@ -109,6 +109,7 @@ function conciseScore(item: Data, path: string): void {
       oneOf(flag, RESULT_FLAGS, path),
     ),
   );
+  optional(item.mapResult, `${path}.mapResult`, result);
 }
 
 function conciseEach(
@@ -451,6 +452,7 @@ function scoredItem(data: Data, path: string): void {
   each(data.flags, `${path}.flags`, (flag, flagPath) =>
     oneOf(flag, RESULT_FLAGS, flagPath),
   );
+  optional(data.mapResult, `${path}.mapResult`, result);
 }
 
 function modifierArguments(
@@ -731,6 +733,7 @@ const MODIFIER_NAMES: readonly ModifierName[] = [
   "sort",
   "max",
   "min",
+  "map",
 ];
 
 function modifiers(value: unknown, path: string): void {
@@ -838,6 +841,9 @@ function modifier(value: unknown, path: string): void {
     case "max":
     case "min":
       finite(node.value, `${path}.value`);
+      break;
+    case "map":
+      expression(node.expression, `${path}.expression`);
       break;
   }
 }
