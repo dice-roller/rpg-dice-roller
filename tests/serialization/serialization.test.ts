@@ -338,7 +338,7 @@ describe("rolls round-trip", () => {
       jest
         .spyOn(settings.generator, "integer")
         .mockImplementation(() => originalIndices.shift() ?? 0);
-      const original = new Roll("2d{ 1, 1, 2 } [damage]", settings);
+      const original = new Roll('2d{ 1, 1, 2 } "damage"', settings);
 
       const rerollSettings = new RollSettings();
       const rerollIndices = [1, 2];
@@ -355,7 +355,7 @@ describe("rolls round-trip", () => {
       expect(integer).not.toHaveBeenCalled();
 
       const rerolled = imported.reroll();
-      expect(rerolled.notation).toBe("2d{1,1,2} [damage]");
+      expect(rerolled.notation).toBe('2d{1,1,2} "damage"');
       expect(rerolled.result).toMatchObject({
         type: "pool",
         rolls: [{ value: 1 }, { value: 2 }],
@@ -377,7 +377,7 @@ describe("rolls round-trip", () => {
   });
 
   test("a group containing custom dice survives import", () => {
-    const original = new Roll("{d{0:2}, d6}k1 [group]", seeded());
+    const original = new Roll('{d{0:2}, d6}k1 "group"', seeded());
     const imported = Roll.import(original.export());
 
     expect(imported.notation).toBe(original.notation);
@@ -588,7 +588,7 @@ describe("rolls round-trip", () => {
   });
 
   test("the base64 export is ASCII, and Unicode descriptions survive", () => {
-    const original = new Roll("2d6 [🔥 fire — ünïcödé]", seeded());
+    const original = new Roll('2d6 "🔥 fire — ünïcödé"', seeded());
     const base64 = original.export("base64");
 
     expect(base64).toMatch(/^[A-Za-z0-9+/]+=*$/);
@@ -598,9 +598,29 @@ describe("rolls round-trip", () => {
     });
   });
 
+  test.each(EXPORT_FORMATS)(
+    "quoted descriptions with escapes survive %s export",
+    (format) => {
+      const original = new Roll(
+        '2d6"damage: \\"fire\\" and \\\\ ice"',
+        seeded(),
+      );
+      const imported = Roll.import(original.export(format as "json"));
+
+      expect(imported.description).toEqual({
+        text: 'damage: "fire" and \\ ice',
+        style: "block",
+      });
+      expect(imported.result).toEqual(original.result);
+      expect(imported.notation).toBe(original.notation);
+    },
+  );
+
   test("strings that look like numbers or tags stay strings", () => {
     const text = '{"$number":"Infinity"} NaN';
-    const roll = Roll.import(new Roll(`2d6 [${text}]`, seeded()).export());
+    const roll = Roll.import(
+      new Roll('2d6 /* {"$number":"Infinity"} NaN */', seeded()).export(),
+    );
 
     expect(roll.description?.text).toBe(text);
   });
@@ -1181,7 +1201,7 @@ describe("invalid data", () => {
     ],
     [
       "an invalid description",
-      "4d6 [fire]",
+      '4d6 "fire"',
       "result.node.description.style",
       "bold",
     ],

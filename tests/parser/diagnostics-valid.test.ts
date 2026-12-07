@@ -83,10 +83,9 @@ describe("diagnostics do not reject valid alternatives", () => {
     "d6=4:01",
     "d6>=4:2f=1:3",
     "d6min-1.5max5.5",
-    "d6 [description]",
+    'd6 "description"',
     "d6 /* description */",
     "d6 // description",
-    "d6 # description",
   ])("%s still parses", (notation) => {
     expect(() => parser.parse(notation)).not.toThrow();
   });

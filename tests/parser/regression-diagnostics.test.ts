@@ -11,7 +11,7 @@ describe("parser regression diagnostics", () => {
   // exhaustively in diagnostics.test.ts.
   test.each([
     ["unterminated slash description", "d6 /* unfinished"],
-    ["unterminated bracket description", "d6 [unfinished"],
+    ["unterminated quoted description", 'd6 "unfinished'],
     ["unterminated description ending in an asterisk", "d6 /* trailing *"],
     ["empty slash description", "d6 /**/"],
     ["empty inline description before CRLF", "d6 //\r\n"],

@@ -155,7 +155,7 @@ describe("builders match the parser", () => {
     ],
     ["4d6 // fire", pool(4, 6, { description: "fire" })],
     [
-      "4d6 [fire]",
+      '4d6 "fire"',
       pool(4, 6, { description: { text: "fire", style: "block" } }),
     ],
     ["{2d6} // group", group([pool(2, 6)], { description: "group" })],

@@ -12,6 +12,17 @@ const finished: ConciseRollData = {
 };
 
 describe("concise roll import", () => {
+  test("restores a quoted description without rerolling", () => {
+    const notation = '2d6"damage: \\"fire\\" and \\\\ ice"';
+    const restored = Roll.import({ notation, rolls: [[1, 2]] });
+
+    expect(restored.description).toEqual({
+      text: 'damage: "fire" and \\ ice',
+      style: "block",
+    });
+    expect(restored.total).toBe(3);
+  });
+
   test("restores supplied map expressions without rerolling nested dice", () => {
     const source = new Roll("d6map($$value * 1d4)");
     if (source.result.type !== "pool") {

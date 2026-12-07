@@ -299,25 +299,25 @@ describe("Roll", () => {
 
   test("the first description is found", () => {
     const description = { text: "fire", style: "block" } as const;
-    const result = Roll.import(new Roll("2+4d6 [fire]").export());
+    const result = Roll.import(new Roll('2+4d6 "fire"').export());
 
     expect(result.description).toEqual(description);
     expect(new Roll("4d6").description).toBeUndefined();
   });
 
   test("finds descriptions in conditional source order, including skipped branches", () => {
-    expect(new Roll("(1) ? (2) : (d6 [fallback])").description).toEqual({
+    expect(new Roll('(1) ? (2) : (d6 "fallback")').description).toEqual({
       text: "fallback",
       style: "block",
     });
-    expect(new Roll("(d6 [check]) ? (d6 [branch]) : (1)").description).toEqual({
+    expect(new Roll('(d6 "check") ? (d6 "branch") : (1)').description).toEqual({
       text: "check",
       style: "block",
     });
   });
 
   test("finds the first description under groups, unary, parentheses, and functions", () => {
-    const describedPool = new Roll("d6 [ember]").expression;
+    const describedPool = new Roll('d6 "ember"').expression;
     const expressions = [
       ["group", astGroup([describedPool])],
       ["unary", negate(describedPool)],
@@ -334,7 +334,7 @@ describe("Roll", () => {
   });
 
   test("a group description takes precedence over a nested description", () => {
-    const describedPool = new Roll("d6 [inner]").expression;
+    const describedPool = new Roll('d6 "inner"').expression;
     const expression = astGroup([describedPool], { description: "outer" });
 
     expect(new Roll(expression).description).toEqual({

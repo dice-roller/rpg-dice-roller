@@ -176,8 +176,8 @@ describe("groups (v5 output and documented examples)", () => {
 
 describe("notation and descriptions", () => {
   test("the notation is shown as it was given, with its description", () => {
-    expect(rollWith("4d6 [fire]", [1, 2, 3, 4]).toString()).toBe(
-      "4d6 [fire]: [1, 2, 3, 4] = 10",
+    expect(rollWith('4d6 "fire"', [1, 2, 3, 4]).toString()).toBe(
+      '4d6 "fire": [1, 2, 3, 4] = 10',
     );
   });
 
@@ -194,7 +194,7 @@ describe("notation and descriptions", () => {
   });
 
   test("custom string notation and descriptions are preserved", () => {
-    const notation = "2d{ 1, 1, 2 } [damage]";
+    const notation = '2d{ 1, 1, 2 } "damage"';
     const roll = rollWith(notation, [0, 2]);
 
     expect(roll.notation).toBe(notation);

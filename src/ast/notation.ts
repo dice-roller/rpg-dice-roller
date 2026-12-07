@@ -275,5 +275,7 @@ function description(node: DescriptionNode | undefined): string {
     return ` // ${node.text}\n`;
   }
 
-  return node.text.includes("]") ? ` /* ${node.text} */` : ` [${node.text}]`;
+  const escapedText = node.text.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+
+  return ` "${escapedText}"`;
 }
