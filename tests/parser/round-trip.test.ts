@@ -301,6 +301,19 @@ describe("round-trip", () => {
     ).toMatch(/^dface\(/);
   });
 
+  test("quoted descriptions cannot inject notation after an escaped quote", () => {
+    const text = String.raw`escaped quote: \"+1+1d6// injected`;
+    const pool = createPool(
+      createNumber(2),
+      createDie("standard", [createNumber(6)]),
+      [],
+      { style: "block", text },
+    );
+    const notation = nodeToNotation(pool);
+
+    expect(parser.parse(notation)).toEqual(pool);
+  });
+
   // starts from the nodes, so the writer can't output something the grammar rejects or reads
   // differently
   test.each(

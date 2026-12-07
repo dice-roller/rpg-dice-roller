@@ -618,9 +618,8 @@ describe("rolls round-trip", () => {
 
   test("strings that look like numbers or tags stay strings", () => {
     const text = '{"$number":"Infinity"} NaN';
-    const escapedText = text.replace(/"/g, '\\"');
     const roll = Roll.import(
-      new Roll(`2d6 "${escapedText}"`, seeded()).export(),
+      new Roll('2d6 /* {"$number":"Infinity"} NaN */', seeded()).export(),
     );
 
     expect(roll.description?.text).toBe(text);
