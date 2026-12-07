@@ -133,7 +133,7 @@ const notations = [
   "d{0:0.1:0.3}",
   "d{0:0.0001:0.0003}",
   "4d{1:10}>=8:2",
-  "d{1,2} [damage]",
+  'd{1,2} "damage"',
   "{d{0:2}, d6}k1",
   "(2+3)d6",
   "4d(2+3)",
@@ -185,9 +185,11 @@ const notations = [
   "((2+3)*4)",
   "floor(4d6/2)+max(2d6, 3)",
   "4d6 // fire",
-  "2d6 // slashing\n+ 1d4 # fire",
-  "4d6 /* fire */ + 2d4 [cold]",
-  "{2d6 [a], 3d8 // b\n}",
+  '2d6 // slashing\n+ 1d4 "fire"',
+  '4d6 /* fire */ + 2d4 "cold"',
+  '{2d6 "a", 3d8 // b\n}',
+  '4d6 "say \\"hello\\" and \\\\ back"',
+  '4d6 "fire\nand ice"',
 ];
 
 describe("round-trip", () => {
@@ -214,8 +216,12 @@ describe("round-trip", () => {
     ["4d6!m", "4d6!m"],
     ["4d6!m3>=5f<=2", "4d6!m3>=5f<=2"],
     ["2 ** 3", "2^3"],
-    ["4d6 /* fire */", "4d6 [fire]"],
-    ["4d6 # fire", "4d6 // fire"],
+    ["4d6 /* fire */", '4d6 "fire"'],
+    [
+      '4d6"say \\"hello\\" and \\\\ back"',
+      '4d6 "say \\"hello\\" and \\\\ back"',
+    ],
+    ["4d6 // fire", "4d6 // fire"],
   ])("%s is written as %s", (notation, expected) => {
     expect(nodeToNotation(parser.parse(notation))).toBe(expected);
   });

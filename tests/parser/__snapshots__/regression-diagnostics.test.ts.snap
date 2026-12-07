@@ -582,35 +582,6 @@ exports[`parser regression diagnostics reversed comparison operators retains its
 }
 `;
 
-exports[`parser regression diagnostics unterminated bracket description retains its diagnostic 1`] = `
-{
-  "causeLocation": {
-    "end": {
-      "column": 5,
-      "line": 1,
-      "offset": 4,
-    },
-    "source": "notation",
-    "start": {
-      "column": 4,
-      "line": 1,
-      "offset": 3,
-    },
-  },
-  "formatted": "Error: Expected "!=", "**", "<", "<=", "<>", "=", ">", ">=", "^", [%*/], [+\\-], end of input, or whitespace but "[" found.
- --> notation:1:4
-  |
-1 | d6 [unfinished
-  |    ^",
-  "location": {
-    "column": 4,
-    "line": 1,
-    "offset": 3,
-  },
-  "message": "Invalid notation "d6 [unfinished": Expected "!=", "**", "<", "<=", "<>", "=", ">", ">=", "^", [%*/], [+\\-], end of input, or whitespace but "[" found.",
-}
-`;
-
 exports[`parser regression diagnostics unterminated description ending in an asterisk retains its diagnostic 1`] = `
 {
   "causeLocation": {
@@ -666,6 +637,35 @@ exports[`parser regression diagnostics unterminated full conditional retains its
     "offset": 14,
   },
   "message": "Invalid notation "(2) ? (3) : (4": Expected "!=", ")", "**", ".", "<", "<=", "<>", "=", ">", ">=", "^", "d", [%*/], [+\\-], [0-9], or whitespace but end of input found.",
+}
+`;
+
+exports[`parser regression diagnostics unterminated quoted description retains its diagnostic 1`] = `
+{
+  "causeLocation": {
+    "end": {
+      "column": 5,
+      "line": 1,
+      "offset": 4,
+    },
+    "source": "notation",
+    "start": {
+      "column": 4,
+      "line": 1,
+      "offset": 3,
+    },
+  },
+  "formatted": "Error: Expected "!=", "**", "<", "<=", "<>", "=", ">", ">=", "^", [%*/], [+\\-], end of input, or whitespace but "\\"" found.
+ --> notation:1:4
+  |
+1 | d6 "unfinished
+  |    ^",
+  "location": {
+    "column": 4,
+    "line": 1,
+    "offset": 3,
+  },
+  "message": "Invalid notation "d6 "unfinished": Expected "!=", "**", "<", "<=", "<>", "=", ">", ">=", "^", [%*/], [+\\-], end of input, or whitespace but "\\"" found.",
 }
 `;
 

@@ -508,18 +508,23 @@ Description "description"
   = BlockDescription
   / InlineDescription
 
-// `/* text */` or `[text]`
+// `/* text */` or `"text"`
 BlockDescription
   = "/*" text:$(!"*/" .)* "*/" {
     return createDescription(text, "block");
   }
-  / "[" text:$[^\]]* "]" {
+  / '"' text:QuotedDescriptionText '"' {
     return createDescription(text, "block");
   }
 
-// `// text` or `# text`
+QuotedDescriptionText
+  = parts:("\\" escaped:('"' / "\\") { return escaped; } / !'"' character:. { return character; })* {
+    return parts.join("");
+  }
+
+// `// text`
 InlineDescription
-  = ("//" / "#") text:$(!LineTerminator .)* {
+  = "//" text:$(!LineTerminator .)* {
     return createDescription(text, "inline");
   }
 

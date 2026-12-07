@@ -130,7 +130,7 @@ describe.each([
   ["in a function", "max(2, ", ")"],
   ["in a roll group", "{d8, ", "}"],
   ["on another line", "2 +\n", ""],
-  ["after a description", "d6 [🎲] + ", ""],
+  ["after a description", 'd6 "🎲" + ', ""],
 ])("helpful messages %s", (_, prefix, suffix) => {
   test.each(diagnostics)("$notation points to the problem", (diagnostic) => {
     const notation = prefix + diagnostic.notation + suffix;
@@ -230,7 +230,7 @@ describe("existing semantic diagnostics", () => {
       "d6uo3",
       "A unique modifier cannot combine the once alias and a numeric limit",
     ],
-    ["d6 []", "Description text cannot be empty"],
+    ['d6 ""', "Description text cannot be empty"],
   ])("%s retains its validation message", (notation, message) => {
     expect(notationError(notation).message).toBe(
       `Invalid notation "${notation}": ${message}`,
