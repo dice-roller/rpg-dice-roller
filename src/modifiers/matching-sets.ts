@@ -43,11 +43,17 @@ export function findMatchingSets(
   const sets: number[][] = [];
 
   items.forEach((item, index) => {
-    if (item.useInTotal !== true) return;
+    if (item.useInTotal !== true) {
+      return;
+    }
 
     const { value } = item;
-    if (comparePoint && !matchesComparePoint(comparePoint, value)) return;
-    if (Number.isNaN(value)) return;
+    if (comparePoint && !matchesComparePoint(comparePoint, value)) {
+      return;
+    }
+    if (Number.isNaN(value)) {
+      return;
+    }
 
     let indexes = pending.get(value);
     if (!indexes) {
