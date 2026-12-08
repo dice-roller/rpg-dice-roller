@@ -3,6 +3,7 @@ export {
   excludeFromTotal,
   withCalculationValue,
   withFlags,
+  withMatchingSet,
   withValue,
 } from "./die-result.js";
 export type { ResultFlag, RESULT_FLAGS } from "./flags.js";

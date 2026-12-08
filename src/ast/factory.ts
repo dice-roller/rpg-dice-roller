@@ -7,6 +7,7 @@
 import {
   normalizeModifierAmount,
   normalizeModifierLimit,
+  validateTargetMatchSize,
 } from "./validation.js";
 import type {
   BinaryNode,
@@ -254,6 +255,10 @@ export function createTarget(
           ? [{ kind: "failure" as const, comparePoint: failure }]
           : []),
       ];
+  for (const { matchSize } of rules) {
+    validateTargetMatchSize(matchSize);
+  }
+
   return {
     type: "modifier",
     name: "target",

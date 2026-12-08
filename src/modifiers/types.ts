@@ -24,6 +24,11 @@ export interface ModifierInput<N extends ModifierNode = ModifierNode> {
    * a temporary numeric view while their original expressions remain on the source AST and result.
    */
   readonly modifier: N;
+  /**
+   * Zero-based index of the source modifier in its pool or group's deduplicated AST modifier array,
+   * independent of execution order. May be omitted when calling a handler directly.
+   */
+  readonly modifierIndex?: number;
   /** Roll mode, random generator, and safety limits for this evaluation. */
   readonly ctx: RollContext;
   /** Evaluates an expression in an immutable child scope of the current context. */

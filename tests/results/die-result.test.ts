@@ -3,6 +3,7 @@ import {
   excludeFromTotal,
   withCalculationValue,
   withFlags,
+  withMatchingSet,
   withValue,
 } from "../../src/results/die-result.js";
 import type { GroupMemberResult } from "../../src/results/types.js";
@@ -26,6 +27,26 @@ describe("die results", () => {
       "explode",
       "max",
     ]);
+  });
+
+  test("withMatchingSet() appends immutable copies and deduplicates by set identity", () => {
+    const original = Object.freeze(createDieResult(6));
+    const first = { modifierIndex: 2, setIndex: 0, ruleIndex: 1, value: 6 };
+    const second = { modifierIndex: 1, setIndex: 0, value: 4 };
+    const tagged = withMatchingSet(original, first);
+    const both = withMatchingSet(tagged, second);
+
+    expect(original).not.toHaveProperty("matchingSets");
+    expect(tagged.matchingSets).toEqual([first]);
+    expect(tagged.matchingSets?.[0]).not.toBe(first);
+    expect(both.matchingSets).toEqual([first, second]);
+    expect(withMatchingSet(tagged, { ...first, ruleIndex: 3, value: 10 })).toBe(
+      tagged,
+    );
+    expect(withValue(both, 5)).toMatchObject({ matchingSets: [first, second] });
+    expect(
+      withMatchingSet(both, { ...first, setIndex: 1 }).matchingSets,
+    ).toHaveLength(3);
   });
 
   test("withValue() changes the value and calculation value, keeping the initial value", () => {

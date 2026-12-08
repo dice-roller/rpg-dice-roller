@@ -42,7 +42,10 @@ export interface HistoryData {
   readonly total: number;
 }
 
-/** A finished die result. A number sets all three values and includes the die in the total. */
+/**
+ * A finished die result. A number sets all three values and includes the die in the total.
+ * Supply any recorded matching memberships alongside the other finished scoring fields.
+ */
 export type ConciseDieResult =
   | number
   | (Pick<DieResult, "value"> & Partial<Omit<DieResult, "type" | "value">>);
@@ -51,7 +54,7 @@ export type ConciseDieResult =
 export interface ConciseGroupResult {
   /** A permutation of member indexes in the order they should appear in the result. */
   readonly order?: readonly number[];
-  /** Scoring fields keyed by the member's original index. */
+  /** Finished scoring fields, including any matching memberships, keyed by original member index. */
   readonly members?: Readonly<Record<number, Partial<ScoredItem>>>;
 }
 

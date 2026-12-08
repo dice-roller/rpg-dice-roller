@@ -1,4 +1,4 @@
-import type { Presenter } from "../../src/index.js";
+import type { modifiers, Presenter } from "../../src/index.js";
 import { encode } from "../../src/serialization/index.js";
 import type { ExportFormat } from "../../src/serialization/index.js";
 import {
@@ -6,7 +6,9 @@ import {
   RollSettings,
   Roller,
   EngineRegistry,
+  ast,
   engines,
+  results,
   roll as rollOnce,
 } from "../../src/index.js";
 import type {
@@ -31,6 +33,24 @@ const rollData: RollInputData = { character: { score: 18, proficient: true } };
 accepts<EngineOption>(randomEngine);
 accepts<EngineOption>(engineDefinition);
 accepts<RollInputData>(rollData);
+
+const matchingRule = {
+  kind: "success",
+  comparePoint: ast.compare("=", 6),
+  matchSize: 2,
+} satisfies ast.TargetRule;
+accepts<ast.TargetNode>(ast.target([matchingRule]));
+declare const modifierInput: modifiers.ModifierInput;
+accepts<number | undefined>(modifierInput.modifierIndex);
+declare const membership: results.MatchingSetMembership;
+declare const member: results.GroupMemberResult;
+declare const die: results.DieResult;
+const matchedMember = results.withMatchingSet(member, membership);
+const matchedDie = results.withMatchingSet(die, membership);
+accepts<results.GroupMemberResult>(matchedMember);
+accepts<results.DieResult>(matchedDie);
+assertType<Equals<typeof matchedMember, results.GroupMemberResult>>();
+assertType<Equals<typeof matchedDie, results.DieResult>>();
 
 const encodedByDefault = encode(rawRollData);
 assertType<Equals<typeof encodedByDefault, EncodedRollData>>();

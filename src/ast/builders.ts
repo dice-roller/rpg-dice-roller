@@ -308,7 +308,11 @@ export function explodeMatchingBatch(
   );
 }
 
-/** A target block starts with a success and can contain further success or failure rules. Amounts are 1–10 and default to 1; the last matching rule wins. */
+/**
+ * Builds a target block beginning with a success rule. Later rules claim items first.
+ * Amounts are 1–10 per claimed item and default to 1. For example, a rule with
+ * `amount: 2, matchSize: 2` scores two per item in a complete pair of included items.
+ */
 export function target(rules: readonly TargetRule[]): TargetNode;
 /** Count successes and optional failures using unweighted compare points. */
 export function target(
@@ -355,6 +359,7 @@ export function target(
       kind: rule.kind,
       comparePoint: comparePoint(rule.comparePoint),
       ...(rule.amount !== undefined && { amount: rule.amount }),
+      ...(rule.matchSize !== undefined && { matchSize: rule.matchSize }),
     };
   });
 

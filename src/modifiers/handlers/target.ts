@@ -1,53 +1,125 @@
 import type { TargetNode } from "../../ast/nodes.js";
+import { validateTargetMatchSize } from "../../ast/validation.js";
 import { ValidationError } from "../../errors/ValidationError.js";
-import { withFlags } from "../../results/die-result.js";
+import { withFlags, withMatchingSet } from "../../results/die-result.js";
+import type { MatchingSetMembership } from "../../results/types.js";
 import { matchesComparePoint } from "../compare-point.js";
+import { findMatchingSets } from "../matching-sets.js";
 import type { ModifierHandler } from "../types.js";
 
+interface TargetAssignment {
+  readonly contribution: number;
+  readonly membership?: MatchingSetMembership;
+}
+
 /**
- * `>=8`, `>=8:2f<=2`: counts weighted successes and failures.
+ * Counts weighted successes and failures, e.g. `>=8:2f<=2` or `>=6=10:2#2`.
  *
- * The last matching rule determines the signed contribution. Dropped items are still scored and
- * flagged, but remain excluded from the total. Groups count members by their totals.
+ * Later rules claim items before earlier rules. A matching rule claims complete sets of
+ * included items with equal current values. Ordinary rules still score and flag excluded
+ * items. Groups score their immediate members.
+ *
+ * Direct calls without a modifier index score items and retain their existing memberships.
+ * Recording new memberships and clearing old ones requires the source modifier index.
  */
 export const targetHandler: ModifierHandler<TargetNode> = {
   name: "target",
   order: 10,
   appliesTo: ["pool", "group"],
-  apply(items, { modifier }) {
-    validateTargetAmounts(modifier);
+  apply(items, { modifier, modifierIndex }) {
+    validateTargetRules(modifier);
 
-    return items.map((item) => {
-      let contribution = 0;
+    const assignments = new Map<number, TargetAssignment>();
+    let setIndex = 0;
 
-      for (const rule of modifier.rules) {
-        if (matchesComparePoint(rule.comparePoint, item.value)) {
-          contribution =
-            (rule.kind === "success" ? 1 : -1) * (rule.amount ?? 1);
+    for (
+      let ruleIndex = modifier.rules.length - 1;
+      ruleIndex >= 0;
+      ruleIndex--
+    ) {
+      const { kind, amount, comparePoint, matchSize } =
+        modifier.rules[ruleIndex];
+      const contribution = (kind === "success" ? 1 : -1) * (amount ?? 1);
+      if (matchSize === undefined) {
+        const assignment = { contribution };
+        for (const [index, item] of items.entries()) {
+          if (
+            !assignments.has(index) &&
+            matchesComparePoint(comparePoint, item.value)
+          ) {
+            assignments.set(index, assignment);
+          }
+        }
+        continue;
+      }
+
+      const available = [];
+      const availableIndexes = [];
+      for (const [index, item] of items.entries()) {
+        if (!assignments.has(index)) {
+          available.push(item);
+          availableIndexes.push(index);
         }
       }
 
+      for (const set of findMatchingSets(available, matchSize, comparePoint)) {
+        const assignment: TargetAssignment =
+          modifierIndex === undefined
+            ? { contribution }
+            : {
+                contribution,
+                membership: {
+                  modifierIndex,
+                  setIndex,
+                  ruleIndex,
+                  value: available[set[0]].value,
+                },
+              };
+        for (const index of set) {
+          assignments.set(availableIndexes[index], assignment);
+        }
+        setIndex++;
+      }
+    }
+
+    return items.map((item, index) => {
+      const assignment = assignments.get(index);
+      const contribution = assignment?.contribution ?? 0;
+      const retained =
+        modifierIndex === undefined
+          ? item.matchingSets
+          : item.matchingSets?.filter(
+              (membership) => membership.modifierIndex !== modifierIndex,
+            );
       const scored = {
         ...item,
         calculationValue: contribution,
         flags: item.flags.filter(
           (flag) => !["target-success", "target-failure"].includes(flag),
         ),
+        matchingSets: retained?.length ? retained : undefined,
       };
+      if (scored.matchingSets === undefined) {
+        delete scored.matchingSets;
+      }
 
-      return contribution === 0
-        ? scored
-        : withFlags(
-            scored,
-            contribution > 0 ? "target-success" : "target-failure",
-          );
+      const flagged =
+        contribution === 0
+          ? scored
+          : withFlags(
+              scored,
+              contribution > 0 ? "target-success" : "target-failure",
+            );
+      return assignment?.membership
+        ? withMatchingSet(flagged, assignment.membership)
+        : flagged;
     });
   },
 };
 
-/** Reject invalid amounts even on target nodes supplied directly by callers. */
-export function validateTargetAmounts(modifier: TargetNode): void {
-  for (const { amount } of modifier.rules) {
+/** Reject invalid rule options even on target nodes supplied directly by callers. */
+export function validateTargetRules(modifier: TargetNode): void {
+  for (const { amount, matchSize } of modifier.rules) {
     if (
       amount !== undefined &&
       (!Number.isInteger(amount) || amount < 1 || amount > 10)
@@ -56,5 +128,6 @@ export function validateTargetAmounts(modifier: TargetNode): void {
         "A target amount must be an integer between 1 and 10",
       );
     }
+    validateTargetMatchSize(matchSize);
   }
 }

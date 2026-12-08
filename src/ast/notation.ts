@@ -51,7 +51,7 @@ export function modifierToNotation(modifier: ModifierNode): string {
       return modifier.rules
         .map(
           (rule) =>
-            `${rule.kind === "failure" ? "f" : ""}${comparePoint(rule.comparePoint, rule.kind === "success")}${rule.amount !== undefined ? `:${rule.amount}` : ""}`,
+            `${rule.kind === "failure" ? "f" : ""}${comparePoint(rule.comparePoint, rule.kind === "success")}${rule.amount !== undefined ? `:${rule.amount}` : ""}${rule.matchSize !== undefined ? `#${rule.matchSize}` : ""}`,
         )
         .join("");
     case "drop":

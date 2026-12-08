@@ -16,7 +16,7 @@
 
 {{
 import * as ast from "../../ast/factory.js";
-import { isPositiveSafeInteger } from "../../ast/validation.js";
+import { isMatchingSetSize, isPositiveSafeInteger } from "../../ast/validation.js";
 import { customDieFaces, customDieRange } from "../../dice/custom-die-notation.js";
 import { DEFAULT_ROLL_LIMITS } from "../../evaluator/RollContext.js";
 
@@ -336,20 +336,20 @@ ModifierAmount
     return amount;
   }
 
-// `>=8`, `>=8:2f<=2:1=10:3`
+// `>=8`, `>=8:2f<=2:1`, `>=6=10:2#2`
 TargetModifier
   = success:TargetSuccess rest:(TargetSuccess / TargetFailure)* {
     return ast.createTarget([success, ...rest]);
   }
 
 TargetSuccess
-  = !"!=" comparePoint:ComparePoint amount:TargetAmount? {
-    return { kind: "success", comparePoint, ...(amount !== null && { amount }) };
+  = !"!=" comparePoint:ComparePoint amount:TargetAmount? matchSize:TargetMatchSize? {
+    return { kind: "success", comparePoint, ...(amount !== null && { amount }), ...(matchSize !== null && { matchSize }) };
   }
 
 TargetFailure
-  = "f" comparePoint:ComparePoint amount:TargetAmount? {
-    return { kind: "failure", comparePoint, ...(amount !== null && { amount }) };
+  = "f" comparePoint:ComparePoint amount:TargetAmount? matchSize:TargetMatchSize? {
+    return { kind: "failure", comparePoint, ...(amount !== null && { amount }), ...(matchSize !== null && { matchSize }) };
   }
 
 TargetAmount
@@ -364,6 +364,19 @@ TargetAmountValue
     return amount;
   }
   / .? { expected("a target amount between 1 and 10 after ':'"); }
+
+TargetMatchSize
+  = "#" @TargetMatchSizeValue
+
+TargetMatchSizeValue
+  = value:UnsignedDecimalToken {
+    const size = Number(value);
+    if (!/^[0-9]+$/.test(value) || !isMatchingSetSize(size)) {
+      error("Target matching set size must be a safe integer of at least 2");
+    }
+    return size;
+  }
+  / .? { expected("a target matching set size of at least 2 after '#'"); }
 
 // `d1`, `dl1`, `dh1` (lowest by default)
 DropModifier

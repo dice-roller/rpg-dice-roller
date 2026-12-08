@@ -113,6 +113,7 @@ export class ConciseRollEvaluator extends Evaluator {
         useInTotal: outcome.useInTotal ?? true,
         flags: [...(outcome.flags ?? [])],
         ...(outcome.mapResult && { mapResult: outcome.mapResult }),
+        ...(outcome.matchingSets && { matchingSets: outcome.matchingSets }),
       };
     });
     const modifierArguments = yield* this.evaluateModifierArguments(
@@ -160,6 +161,7 @@ export class ConciseRollEvaluator extends Evaluator {
         useInTotal: score?.useInTotal ?? true,
         flags: [...(score?.flags ?? [])],
         ...(score?.mapResult && { mapResult: score.mapResult }),
+        ...(score?.matchingSets && { matchingSets: score.matchingSets }),
       });
     }
 
