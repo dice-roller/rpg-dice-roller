@@ -263,14 +263,27 @@ export interface ExplodeMatchingBatchNode {
   readonly limit?: number;
 }
 
-/** A target comparison; amount is a whole number from 1 to 10 and defaults to 1. */
+/** A target rule that can apply to individual items or complete sets of equal-valued items. */
 export interface TargetRule {
+  /** Whether the rule contributes a positive or negative score. */
   readonly kind: "success" | "failure";
+  /** The comparison applied to each item's current value. */
   readonly comparePoint: ComparePoint;
+  /** The score magnitude per claimed item, a whole number from 1 to 10. Defaults to 1. */
   readonly amount?: number;
+  /**
+   * If supplied, claim only complete sets of equal-valued items with `useInTotal: true`.
+   * Must be a safe integer of at least 2. Incomplete sets remain available to earlier rules.
+   */
+  readonly matchSize?: number;
 }
 
-/** Success / failure counting, e.g. `>=8:2f<=2`. The last matching rule in the block wins. */
+/**
+ * Counts successes and failures. Later rules claim available items before earlier rules.
+ *
+ * In `4d10>=6=10:2#2`, each complete pair of 10s contributes four successes.
+ * Any unpaired 10 still scores one success under `>=6`.
+ */
 export interface TargetNode {
   readonly type: "modifier";
   readonly name: "target";

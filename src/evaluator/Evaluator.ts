@@ -25,7 +25,7 @@ import {
 import { createReference } from "../ast/factory.js";
 import type { ModifierRegistry } from "../modifiers/ModifierRegistry.js";
 import { matchesComparePoint } from "../modifiers/compare-point.js";
-import { validateTargetAmounts } from "../modifiers/handlers/target.js";
+import { validateTargetRules } from "../modifiers/handlers/target.js";
 import { resolveIterationBudget } from "../modifiers/handlers/utils.js";
 import type {
   ModifierHandler,
@@ -402,9 +402,10 @@ export class Evaluator {
 
     for (const modifier of this.orderedModifiers(node.modifiers)) {
       const handler = this.handlerFor(modifier, "group");
+      const modifierIndex = node.modifiers.indexOf(modifier);
       const resolved = yield* this.resolveModifier(
         modifier,
-        node.modifiers.indexOf(modifier),
+        modifierIndex,
         ctx,
       );
       if (resolved.argument) {
@@ -412,6 +413,7 @@ export class Evaluator {
       }
       const input: ModifierInput = {
         modifier: resolved.modifier,
+        modifierIndex,
         ctx,
         evaluateExpression: (expression, bindings) =>
           this.evaluateScopedExpression(expression, ctx, bindings),
@@ -724,9 +726,10 @@ export class Evaluator {
 
     for (const modifier of this.orderedModifiers(modifiers)) {
       const handler = this.handlerFor(modifier, target);
+      const modifierIndex = modifiers.indexOf(modifier);
       const resolved = yield* this.resolveModifier(
         modifier,
-        modifiers.indexOf(modifier),
+        modifierIndex,
         input.ctx,
       );
 
@@ -737,6 +740,7 @@ export class Evaluator {
       modifiedItems = yield* this.runHandler(handler, modifiedItems, {
         ...input,
         modifier: resolved.modifier,
+        modifierIndex,
         evaluateExpression: (expression, bindings) =>
           this.evaluateScopedExpression(expression, input.ctx, bindings),
       });
@@ -820,7 +824,7 @@ export class Evaluator {
     target: ModifierTarget,
   ): ModifierHandler {
     if (modifier.name === "target") {
-      validateTargetAmounts(modifier);
+      validateTargetRules(modifier);
     }
 
     const handler = this.registries.modifiers.getOrThrow(modifier.name);

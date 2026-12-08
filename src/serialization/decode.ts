@@ -9,7 +9,7 @@ import type {
   ModifierNode,
   ModifierName,
 } from "../ast/nodes.js";
-import { isPositiveSafeInteger } from "../ast/validation.js";
+import { isMatchingSetSize, isPositiveSafeInteger } from "../ast/validation.js";
 import { ImportError } from "../errors/ImportError.js";
 import { RESULT_FLAGS } from "../results/flags.js";
 import type { ExpressionResult } from "../results/types.js";
@@ -110,6 +110,7 @@ function conciseScore(item: Data, path: string): void {
     ),
   );
   optional(item.mapResult, `${path}.mapResult`, result);
+  matchingSets(item, path, finite);
 }
 
 function conciseEach(
@@ -125,6 +126,33 @@ function conciseEach(
 function nonNegativeIndex(value: unknown, path: string): void {
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
     fail(path, "expected a non-negative safe integer");
+  }
+}
+
+function matchingSets(
+  item: Data,
+  path: string,
+  validateValue: (value: unknown, path: string) => number,
+): void {
+  if (item.matchingSets === undefined) {
+    return;
+  }
+
+  const setsPath = `${path}.matchingSets`;
+  const memberships = list(item.matchingSets, setsPath);
+  if (memberships.length === 0) {
+    const mutable = item as Record<string, unknown>;
+    delete mutable.matchingSets;
+    return;
+  }
+
+  for (const [index, entry] of memberships.entries()) {
+    const entryPath = `${setsPath}[${index}]`;
+    const membership = record(entry, entryPath);
+    nonNegativeIndex(membership.modifierIndex, `${entryPath}.modifierIndex`);
+    nonNegativeIndex(membership.setIndex, `${entryPath}.setIndex`);
+    optional(membership.ruleIndex, `${entryPath}.ruleIndex`, nonNegativeIndex);
+    validateValue(membership.value, `${entryPath}.value`);
   }
 }
 
@@ -453,6 +481,7 @@ function scoredItem(data: Data, path: string): void {
     oneOf(flag, RESULT_FLAGS, flagPath),
   );
   optional(data.mapResult, `${path}.mapResult`, result);
+  matchingSets(data, path, number);
 }
 
 function modifierArguments(
@@ -797,6 +826,15 @@ function modifier(value: unknown, path: string): void {
           if (!Number.isInteger(amount) || amount < 1 || amount > 10) {
             fail(`${rulePath}.amount`, "expected an integer between 1 and 10");
           }
+        }
+        if (
+          rule.matchSize !== undefined &&
+          !isMatchingSetSize(rule.matchSize)
+        ) {
+          fail(
+            `${rulePath}.matchSize`,
+            "expected a safe integer of at least 2",
+          );
         }
       });
       break;

@@ -260,7 +260,8 @@ function validateModifierStructure(value: unknown): void {
             (r.kind === "success" || r.kind === "failure") &&
             r.comparePoint !== undefined &&
             compare(r.comparePoint) &&
-            (r.amount === undefined || typeof r.amount === "number")
+            (r.amount === undefined || typeof r.amount === "number") &&
+            (r.matchSize === undefined || isMatchingSetSize(r.matchSize))
           );
         });
       break;
@@ -304,6 +305,18 @@ function validateModifierStructure(value: unknown): void {
 
 export function isPositiveSafeInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
+}
+
+export function isMatchingSetSize(value: unknown): value is number {
+  return isPositiveSafeInteger(value) && value >= 2;
+}
+
+export function validateTargetMatchSize(value: unknown): void {
+  if (value !== undefined && !isMatchingSetSize(value)) {
+    throw new ValidationError(
+      "Target matching set size must be a safe integer of at least 2",
+    );
+  }
 }
 
 export function normalizeModifierLimit(

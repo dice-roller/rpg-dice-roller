@@ -5,7 +5,7 @@
  * preserving other properties and nested references. They do not add flags automatically.
  */
 import type { ResultFlag } from "./flags.js";
-import type { DieResult, ScoredItem } from "./types.js";
+import type { DieResult, MatchingSetMembership, ScoredItem } from "./types.js";
 
 /** A fresh included die result with no flags: `value`, `initialValue` and `calculationValue` all equal `value`. */
 export function createDieResult(value: number): DieResult {
@@ -25,6 +25,32 @@ export function withFlags<T extends ScoredItem>(
   ...flags: ResultFlag[]
 ): T {
   return { ...item, flags: [...new Set([...item.flags, ...flags])] };
+}
+
+/**
+ * Returns an item of the same type with a membership appended immutably.
+ * If the item already has the same modifier and set indexes, retains the existing membership.
+ *
+ * @param item - The die result or group member to record the membership on.
+ * @param membership - The set membership to append.
+ * @returns The item with the new membership, or the original item if it already has that set.
+ */
+export function withMatchingSet<T extends ScoredItem>(
+  item: T,
+  membership: MatchingSetMembership,
+): T {
+  const existing = item.matchingSets ?? [];
+  if (
+    existing.some(
+      ({ modifierIndex, setIndex }) =>
+        modifierIndex === membership.modifierIndex &&
+        setIndex === membership.setIndex,
+    )
+  ) {
+    return item;
+  }
+
+  return { ...item, matchingSets: [...existing, { ...membership }] };
 }
 
 /** Returns a copy with a new `value` and `calculationValue`; preserves a die's `initialValue`. */

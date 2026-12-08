@@ -20,6 +20,21 @@ import type {
 import type { DieSnapshot } from "../dice/types.js";
 import type { ResultFlag } from "./flags.js";
 
+/**
+ * A scored item's membership in a set formed by a modifier.
+ * The owning pool or group together with the modifier and set indexes identifies the set.
+ */
+export interface MatchingSetMembership {
+  /** Zero-based index of the modifier in the owning node's deduplicated modifier array. */
+  readonly modifierIndex: number;
+  /** Zero-based set identifier unique across the modifier's application, including across target rules. */
+  readonly setIndex: number;
+  /** Zero-based index of the rule that formed the set, when the modifier has rules. */
+  readonly ruleIndex?: number;
+  /** The shared value when the set was formed, even if the item changes later. */
+  readonly value: number;
+}
+
 /** A die roll or group member that modifier handlers can transform using the result helpers. */
 export interface ScoredItem {
   /** The value after modifiers (e.g. after re-rolls, or `max` / `min`). */
@@ -32,6 +47,8 @@ export interface ScoredItem {
   readonly flags: readonly ResultFlag[];
   /** The evaluated expression used to map this item, including any nested rolls. */
   readonly mapResult?: ExpressionResult;
+  /** Recorded set memberships in evaluation order. Omitted when the item has no memberships. */
+  readonly matchingSets?: readonly MatchingSetMembership[];
 }
 
 /** A result for an expression node; individual dice and group members are nested within it. */

@@ -301,6 +301,10 @@ export function poolModifierModel(
         maximum = modifier.value;
         break;
       case "target":
+        // Matching targets depend on the joint outcomes of the pool.
+        if (modifier.rules.some(({ matchSize }) => matchSize !== undefined)) {
+          return undefined;
+        }
         if (!modifier.rules.every(isValidTargetRule)) {
           return undefined;
         }
