@@ -1,7 +1,11 @@
 import type { TargetNode } from "../../ast/nodes.js";
-import { validateTargetMatchSize } from "../../ast/validation.js";
+import { validateMatchSize } from "../../ast/validation.js";
 import { ValidationError } from "../../errors/ValidationError.js";
-import { withFlags, withMatchingSet } from "../../results/die-result.js";
+import {
+  withFlags,
+  withMatchingSet,
+  withoutMatchingSetsForModifier,
+} from "../../results/die-result.js";
 import type { MatchingSetMembership } from "../../results/types.js";
 import { matchesComparePoint } from "../compare-point.js";
 import { findMatchingSets } from "../matching-sets.js";
@@ -87,17 +91,17 @@ export const targetHandler: ModifierHandler<TargetNode> = {
       const contribution = assignment?.contribution ?? 0;
       const retained =
         modifierIndex === undefined
-          ? item.matchingSets
-          : item.matchingSets?.filter(
-              (membership) => membership.modifierIndex !== modifierIndex,
-            );
+          ? item
+          : withoutMatchingSetsForModifier(item, modifierIndex);
       const scored = {
-        ...item,
+        ...retained,
         calculationValue: contribution,
         flags: item.flags.filter(
           (flag) => !["target-success", "target-failure"].includes(flag),
         ),
-        matchingSets: retained?.length ? retained : undefined,
+        matchingSets: retained.matchingSets?.length
+          ? retained.matchingSets
+          : undefined,
       };
       if (scored.matchingSets === undefined) {
         delete scored.matchingSets;
@@ -128,6 +132,8 @@ export function validateTargetRules(modifier: TargetNode): void {
         "A target amount must be an integer between 1 and 10",
       );
     }
-    validateTargetMatchSize(matchSize);
+    if (matchSize !== undefined) {
+      validateMatchSize(matchSize);
+    }
   }
 }

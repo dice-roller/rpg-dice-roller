@@ -344,18 +344,28 @@ export interface UniqueNode {
   readonly limit?: number;
 }
 
-/** `cs`. */
+/**
+ * `cs[comparePoint][#size]`, defaulting to the resolved die's maximum.
+ * Write an adjacent Target first, as in `6d10>=6=10:2#2cs=10#2`.
+ */
 export interface CriticalSuccessNode {
   readonly type: "modifier";
   readonly name: "critical-success";
   readonly comparePoint?: ComparePoint;
+  /** A safe integer of at least 2. Only complete sets of included, equal-valued dice qualify. */
+  readonly matchSize?: number;
 }
 
-/** `cf`. */
+/**
+ * `cf[comparePoint][#size]`, defaulting to the resolved die's minimum.
+ * Write an adjacent Target first, as in `6d10>=6cf=1#2`.
+ */
 export interface CriticalFailureNode {
   readonly type: "modifier";
   readonly name: "critical-failure";
   readonly comparePoint?: ComparePoint;
+  /** A safe integer of at least 2. Only complete sets of included, equal-valued dice qualify. */
+  readonly matchSize?: number;
 }
 
 /** `s`, `sa`, `sd`. */

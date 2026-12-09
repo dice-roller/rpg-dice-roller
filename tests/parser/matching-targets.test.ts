@@ -71,7 +71,6 @@ describe("matching target notation and validation", () => {
     "2d10!m=10#2",
     "2d10r=1#2",
     "2d10u#2",
-    "2d10cs=10#2",
     "2d10kh1#2",
   ])("rejects invalid notation %s", (notation) => {
     expect(() => parser.parse(notation)).toThrow(NotationError);

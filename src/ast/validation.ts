@@ -255,13 +255,15 @@ function validateModifierStructure(value: unknown): void {
           }
 
           const r = rule as Record<string, unknown>;
+          if (r.matchSize !== undefined) {
+            validateMatchSize(r.matchSize);
+          }
 
           return (
             (r.kind === "success" || r.kind === "failure") &&
             r.comparePoint !== undefined &&
             compare(r.comparePoint) &&
-            (r.amount === undefined || typeof r.amount === "number") &&
-            (r.matchSize === undefined || isMatchingSetSize(r.matchSize))
+            (r.amount === undefined || typeof r.amount === "number")
           );
         });
       break;
@@ -294,6 +296,9 @@ function validateModifierStructure(value: unknown): void {
       break;
     case "critical-success":
     case "critical-failure":
+      if (modifier.matchSize !== undefined) {
+        validateMatchSize(modifier.matchSize);
+      }
       valid = compare(modifier.comparePoint);
       break;
   }
@@ -307,14 +312,16 @@ export function isPositiveSafeInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 }
 
+/** Whether a value is a valid size for a complete matching set. */
 export function isMatchingSetSize(value: unknown): value is number {
   return isPositiveSafeInteger(value) && value >= 2;
 }
 
-export function validateTargetMatchSize(value: unknown): void {
-  if (value !== undefined && !isMatchingSetSize(value)) {
+/** Validates a supplied matching set size. Optional callers skip this check when absent. */
+export function validateMatchSize(value: unknown): asserts value is number {
+  if (!isMatchingSetSize(value)) {
     throw new ValidationError(
-      "Target matching set size must be a safe integer of at least 2",
+      "Matching set size must be a safe integer of at least 2",
     );
   }
 }

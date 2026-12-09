@@ -343,12 +343,12 @@ TargetModifier
   }
 
 TargetSuccess
-  = !"!=" comparePoint:ComparePoint amount:TargetAmount? matchSize:TargetMatchSize? {
+  = !"!=" comparePoint:ComparePoint amount:TargetAmount? matchSize:MatchSize? {
     return { kind: "success", comparePoint, ...(amount !== null && { amount }), ...(matchSize !== null && { matchSize }) };
   }
 
 TargetFailure
-  = "f" comparePoint:ComparePoint amount:TargetAmount? matchSize:TargetMatchSize? {
+  = "f" comparePoint:ComparePoint amount:TargetAmount? matchSize:MatchSize? {
     return { kind: "failure", comparePoint, ...(amount !== null && { amount }), ...(matchSize !== null && { matchSize }) };
   }
 
@@ -365,18 +365,18 @@ TargetAmountValue
   }
   / .? { expected("a target amount between 1 and 10 after ':'"); }
 
-TargetMatchSize
-  = "#" @TargetMatchSizeValue
+MatchSize
+  = "#" @MatchSizeValue
 
-TargetMatchSizeValue
+MatchSizeValue
   = value:UnsignedDecimalToken {
     const size = Number(value);
     if (!/^[0-9]+$/.test(value) || !isMatchingSetSize(size)) {
-      error("Target matching set size must be a safe integer of at least 2");
+      error("Matching set size must be a safe integer of at least 2");
     }
     return size;
   }
-  / .? { expected("a target matching set size of at least 2 after '#'"); }
+  / .? { expected("a matching set size of at least 2 after '#'"); }
 
 // `d1`, `dl1`, `dh1` (lowest by default)
 DropModifier
@@ -418,17 +418,24 @@ UniqueModifier
     return ast.createUnique(once !== null, comparePoint ?? undefined, limit ?? undefined);
   }
 
-// `cs`, `cs>18`
+// `cs`, `cs>18`, `cs=10#2`
 CriticalSuccessModifier
-  = "cs" comparePoint:ComparePoint? {
-    return ast.createCriticalSuccess(comparePoint ?? undefined);
+  = "cs" comparePoint:ComparePoint? matchSize:CriticalMatchSize? {
+    return ast.createCriticalSuccess(comparePoint ?? undefined, matchSize ?? undefined);
   }
 
-// `cf`, `cf<3`
+// `cf`, `cf<3`, `cf#2`
 CriticalFailureModifier
-  = "cf" comparePoint:ComparePoint? {
-    return ast.createCriticalFailure(comparePoint ?? undefined);
+  = "cf" comparePoint:ComparePoint? matchSize:CriticalMatchSize? {
+    return ast.createCriticalFailure(comparePoint ?? undefined, matchSize ?? undefined);
   }
+
+// Prevent a trailing compare point from being read as Target or an expression comparison.
+// As with Target, `!=` begins an Explode modifier at this boundary.
+CriticalMatchSize
+  = size:MatchSize (!"!=" CompareOperator {
+    error("A critical compare point must appear before the matching set size");
+  })? { return size; }
 
 // `s`, `sa`, `sd` (ascending by default)
 SortModifier

@@ -1,6 +1,5 @@
 import type { ComparePoint } from "../ast/nodes.js";
-import { isPositiveSafeInteger } from "../ast/validation.js";
-import { ValidationError } from "../errors/ValidationError.js";
+import { validateMatchSize } from "../ast/validation.js";
 import type { ScoredItem } from "../results/types.js";
 import { matchesComparePoint } from "./compare-point.js";
 
@@ -33,11 +32,7 @@ export function findMatchingSets(
   size: number,
   comparePoint?: ComparePoint,
 ): number[][] {
-  if (!isPositiveSafeInteger(size) || size < 2) {
-    throw new ValidationError(
-      "Matching set size must be a safe integer of at least 2",
-    );
-  }
+  validateMatchSize(size);
 
   const pending = new Map<number, number[]>();
   const sets: number[][] = [];

@@ -1,26 +1,19 @@
 import type { CriticalSuccessNode } from "../../ast/nodes.js";
-import { withFlags } from "../../results/die-result.js";
-import { matchesComparePoint } from "../compare-point.js";
 import type { ModifierHandler } from "../types.js";
-import { comparePointOrDefault } from "./utils.js";
+import { applyCriticalFlag } from "./critical.js";
 
 /**
- * `cs`, `cs>18`: flags rolls matching the compare point (the die's max by default) as
- * `critical-success`.
+ * `cs`, `cs>18`, `cs#2`: flags rolls that meet the compare point (the die's max by default)
+ * as `critical-success`. With `#size`, only complete sets of included dice with equal current
+ * values qualify. Set memberships are recorded when the source modifier index is available.
  *
- * Purely for display: values and totals don't change.
+ * Flags and memberships are presentational and leave values and totals intact.
  */
 export const criticalSuccessHandler: ModifierHandler<CriticalSuccessNode> = {
   name: "critical-success",
   order: 11,
   appliesTo: ["pool"],
   apply(items, input) {
-    const comparePoint = comparePointOrDefault(input, "max");
-
-    return items.map((item) =>
-      matchesComparePoint(comparePoint, item.value)
-        ? withFlags(item, "critical-success")
-        : item,
-    );
+    return applyCriticalFlag(items, input, "critical-success", "max");
   },
 };

@@ -439,18 +439,26 @@ export function unique(
   );
 }
 
-/** Flag critical successes using the supplied compare point or the handler default. */
+/**
+ * Builds a critical success modifier with a compare point that defaults to the die's maximum.
+ * An optional `matchSize` restricts the flag to complete sets of included dice with equal values.
+ */
 export function criticalSuccess(
   comparePoint?: ComparePoint,
+  matchSize?: number,
 ): CriticalSuccessNode {
-  return createCriticalSuccess(optionalComparePoint(comparePoint));
+  return createCriticalSuccess(optionalComparePoint(comparePoint), matchSize);
 }
 
-/** Flag critical failures using the supplied compare point or the handler default. */
+/**
+ * Builds a critical failure modifier with a compare point that defaults to the die's minimum.
+ * An optional `matchSize` restricts the flag to complete sets of included dice with equal values.
+ */
 export function criticalFailure(
   comparePoint?: ComparePoint,
+  matchSize?: number,
 ): CriticalFailureNode {
-  return createCriticalFailure(optionalComparePoint(comparePoint));
+  return createCriticalFailure(optionalComparePoint(comparePoint), matchSize);
 }
 
 /** Sort ascending (`a`, the default) or descending (`d`). */

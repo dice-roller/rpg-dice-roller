@@ -7,7 +7,7 @@
 import {
   normalizeModifierAmount,
   normalizeModifierLimit,
-  validateTargetMatchSize,
+  validateMatchSize,
 } from "./validation.js";
 import type {
   BinaryNode,
@@ -256,7 +256,9 @@ export function createTarget(
           : []),
       ];
   for (const { matchSize } of rules) {
-    validateTargetMatchSize(matchSize);
+    if (matchSize !== undefined) {
+      validateMatchSize(matchSize);
+    }
   }
 
   return {
@@ -339,21 +341,33 @@ export function createUnique(
 
 export function createCriticalSuccess(
   comparePoint?: ComparePoint,
+  matchSize?: number,
 ): CriticalSuccessNode {
+  if (matchSize !== undefined) {
+    validateMatchSize(matchSize);
+  }
+
   return {
     type: "modifier",
     name: "critical-success",
     ...(comparePoint && { comparePoint }),
+    ...(matchSize !== undefined && { matchSize }),
   };
 }
 
 export function createCriticalFailure(
   comparePoint?: ComparePoint,
+  matchSize?: number,
 ): CriticalFailureNode {
+  if (matchSize !== undefined) {
+    validateMatchSize(matchSize);
+  }
+
   return {
     type: "modifier",
     name: "critical-failure",
     ...(comparePoint && { comparePoint }),
+    ...(matchSize !== undefined && { matchSize }),
   };
 }
 

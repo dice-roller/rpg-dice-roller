@@ -1,26 +1,19 @@
 import type { CriticalFailureNode } from "../../ast/nodes.js";
-import { withFlags } from "../../results/die-result.js";
-import { matchesComparePoint } from "../compare-point.js";
 import type { ModifierHandler } from "../types.js";
-import { comparePointOrDefault } from "./utils.js";
+import { applyCriticalFlag } from "./critical.js";
 
 /**
- * `cf`, `cf<3`: flags rolls matching the compare point (the die's min by default) as
- * `critical-failure`.
+ * `cf`, `cf<3`, `cf#2`: flags rolls that meet the compare point (the die's min by default)
+ * as `critical-failure`. With `#size`, only complete sets of included dice with equal current
+ * values qualify. Set memberships are recorded when the source modifier index is available.
  *
- * Purely for display: values and totals don't change.
+ * Flags and memberships are presentational and leave values and totals intact.
  */
 export const criticalFailureHandler: ModifierHandler<CriticalFailureNode> = {
   name: "critical-failure",
   order: 12,
   appliesTo: ["pool"],
   apply(items, input) {
-    const comparePoint = comparePointOrDefault(input, "min");
-
-    return items.map((item) =>
-      matchesComparePoint(comparePoint, item.value)
-        ? withFlags(item, "critical-failure")
-        : item,
-    );
+    return applyCriticalFlag(items, input, "critical-failure", "min");
   },
 };
