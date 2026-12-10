@@ -51,7 +51,7 @@ export function modifierToNotation(modifier: ModifierNode): string {
       return modifier.rules
         .map(
           (rule) =>
-            `${rule.kind === "failure" ? "f" : ""}${comparePoint(rule.comparePoint, rule.kind === "success")}${rule.amount !== undefined ? `:${rule.amount}` : ""}${rule.matchSize !== undefined ? `#${rule.matchSize}` : ""}`,
+            `${rule.kind === "failure" ? "f" : ""}${comparePoint(rule.comparePoint, rule.kind === "success")}${rule.amount !== undefined ? `:${rule.amount}` : ""}${writeMatchSize(rule.matchSize)}`,
         )
         .join("");
     case "drop":
@@ -63,9 +63,9 @@ export function modifierToNotation(modifier: ModifierNode): string {
     case "unique":
       return `u${modifier.once ? "o" : (modifier.limit ?? "")}${comparePoint(modifier.comparePoint)}`;
     case "critical-success":
-      return `cs${comparePoint(modifier.comparePoint)}`;
+      return `cs${comparePoint(modifier.comparePoint)}${writeMatchSize(modifier.matchSize)}`;
     case "critical-failure":
-      return `cf${comparePoint(modifier.comparePoint)}`;
+      return `cf${comparePoint(modifier.comparePoint)}${writeMatchSize(modifier.matchSize)}`;
     case "sort":
       return `s${modifier.direction}`;
     case "max":
@@ -75,6 +75,10 @@ export function modifierToNotation(modifier: ModifierNode): string {
     case "map":
       return `map(${write(modifier.expression)})`;
   }
+}
+
+function writeMatchSize(size: number | undefined): string {
+  return size === undefined ? "" : `#${size}`;
 }
 
 function write(node: ExpressionNode): string {

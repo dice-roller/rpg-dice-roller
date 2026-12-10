@@ -749,6 +749,12 @@ function comparePoint(value: unknown, path: string): ComparePoint {
   return point as unknown as ComparePoint;
 }
 
+function matchSize(value: unknown, path: string): void {
+  if (!isMatchingSetSize(value)) {
+    fail(path, "expected a safe integer of at least 2");
+  }
+}
+
 const MODIFIER_NAMES: readonly ModifierName[] = [
   "explode",
   "explode-matching-batch",
@@ -827,15 +833,7 @@ function modifier(value: unknown, path: string): void {
             fail(`${rulePath}.amount`, "expected an integer between 1 and 10");
           }
         }
-        if (
-          rule.matchSize !== undefined &&
-          !isMatchingSetSize(rule.matchSize)
-        ) {
-          fail(
-            `${rulePath}.matchSize`,
-            "expected a safe integer of at least 2",
-          );
-        }
+        optional(rule.matchSize, `${rulePath}.matchSize`, matchSize);
       });
       break;
     }
@@ -872,6 +870,7 @@ function modifier(value: unknown, path: string): void {
     case "critical-success":
     case "critical-failure":
       optional(node.comparePoint, `${path}.comparePoint`, comparePoint);
+      optional(node.matchSize, `${path}.matchSize`, matchSize);
       break;
     case "sort":
       oneOf(node.direction, ["a", "d"] as const, `${path}.direction`);

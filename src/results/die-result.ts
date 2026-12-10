@@ -53,6 +53,31 @@ export function withMatchingSet<T extends ScoredItem>(
   return { ...item, matchingSets: [...existing, { ...membership }] };
 }
 
+/** Removes only the memberships recorded by the given modifier, preserving their order. */
+export function withoutMatchingSetsForModifier<T extends ScoredItem>(
+  item: T,
+  modifierIndex: number,
+): T {
+  const existing = item.matchingSets;
+  if (!existing) {
+    return item;
+  }
+
+  const retained = existing.filter(
+    (membership) => membership.modifierIndex !== modifierIndex,
+  );
+  if (retained.length === existing.length) {
+    return item;
+  }
+  if (retained.length > 0) {
+    return { ...item, matchingSets: retained };
+  }
+
+  const cleared = { ...item, matchingSets: undefined };
+  delete cleared.matchingSets;
+  return cleared;
+}
+
 /** Returns a copy with a new `value` and `calculationValue`; preserves a die's `initialValue`. */
 export function withValue<T extends ScoredItem>(item: T, value: number): T {
   return { ...item, value, calculationValue: value };
