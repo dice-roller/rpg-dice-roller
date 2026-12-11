@@ -41,6 +41,20 @@ describe("matching targets", () => {
 
   test.each<[string, number, number[], (number | null)[], (number | null)[]]>([
     [
+      "5d10>=6=10:2#=10:3#3",
+      13,
+      [3, 3, 3, 2, 2],
+      [0, 0, 0, 1, 1],
+      [2, 2, 2, 1, 1],
+    ],
+    [
+      "5d10>=6=10:3#3=10:2#",
+      10,
+      [2, 2, 2, 2, 2],
+      [0, 0, 0, 0, 0],
+      [2, 2, 2, 2, 2],
+    ],
+    [
       "5d10>=6=10:2#2=10:3#3",
       13,
       [3, 3, 3, 2, 2],
@@ -83,6 +97,73 @@ describe("matching targets", () => {
             ? undefined
             : [membership(set, rules[index] ?? undefined)],
         ),
+      );
+    },
+  );
+
+  test.each<[string, number[], number, number[], number[][], number]>([
+    ["4d6>=4#", [4, 4, 4, 6], 3, [1, 1, 1, 0], [[0, 1, 2]], 0],
+    ["4d6>=4#2", [4, 4, 4, 6], 2, [1, 1, 0, 0], [[0, 1]], 0],
+    [
+      "6d6>=4#",
+      [4, 5, 4, 6, 5, 5],
+      5,
+      [1, 1, 1, 0, 1, 1],
+      [
+        [0, 2],
+        [1, 4, 5],
+      ],
+      0,
+    ],
+    [
+      "6d10>=6=10:2#",
+      [10, 7, 10, 3, 10, 2],
+      7,
+      [2, 1, 2, 0, 2, 0],
+      [[0, 2, 4]],
+      1,
+    ],
+    [
+      "6d10>=6=10:2#2",
+      [10, 7, 10, 3, 10, 2],
+      6,
+      [2, 1, 2, 0, 1, 0],
+      [[0, 2]],
+      1,
+    ],
+    ["4d10>=6=10:2#", [10, 7, 3, 2], 2, [1, 1, 0, 0], [], 1],
+    ["4d6>=4f=1#", [1, 1, 1, 5], -2, [-1, -1, -1, 1], [[0, 1, 2]], 1],
+    ["4d6>=4f=1:2#", [1, 1, 1, 5], -5, [-2, -2, -2, 1], [[0, 1, 2]], 1],
+    ["4d6>=4f=1#", [1, 2, 3, 5], 1, [0, 0, 0, 1], [], 1],
+    [
+      "6d10>=1=10:3#3f=10:2#",
+      [10, 1, 10, 1, 10, 7],
+      -3,
+      [-2, 1, -2, 1, -2, 1],
+      [[0, 2, 4]],
+      2,
+    ],
+  ])(
+    "%s with %j scores %i",
+    (notation, rolls, total, scores, sets, ruleIndex) => {
+      const result = evaluatePool(notation, { rolls });
+      expect(result.value).toBe(total);
+      expect(
+        result.rolls.map(({ calculationValue }) => calculationValue),
+      ).toEqual(scores);
+      expect(result.rolls.map(({ flags }) => flags)).toEqual(
+        scores.map((score) =>
+          score === 0 ? [] : [score > 0 ? "target-success" : "target-failure"],
+        ),
+      );
+      const expectedMemberships = rolls.map((value, index) => {
+        const setIndex = sets.findIndex((set) => set.includes(index));
+        return setIndex < 0
+          ? undefined
+          : [membership(setIndex, ruleIndex, 0, value)];
+      });
+      expect(result.rolls.map(({ matchingSets }) => matchingSets)).toEqual(
+        expectedMemberships,
       );
     },
   );
@@ -303,6 +384,45 @@ describe("matching targets", () => {
         useInTotal: false,
         matchingSets: undefined,
       },
+    ]);
+  });
+
+  test("groups transformed values after dropping a die and scores only eligible repeats", () => {
+    const pool = evaluatePool("5d10min4dl1>=4:2#", { rolls: [4, 1, 3, 4, 7] });
+    expect(pool.value).toBe(6);
+    expect(
+      pool.rolls.map(
+        ({
+          initialValue,
+          value,
+          calculationValue,
+          useInTotal,
+          matchingSets,
+        }) => [initialValue, value, calculationValue, useInTotal, matchingSets],
+      ),
+    ).toEqual([
+      [4, 4, 0, false, undefined],
+      [1, 4, 2, true, [membership(0, 0, 2, 4)]],
+      [3, 4, 2, true, [membership(0, 0, 2, 4)]],
+      [4, 4, 2, true, [membership(0, 0, 2, 4)]],
+      [7, 7, 0, true, undefined],
+    ]);
+
+    const group = evaluateGroup("{10,7,10,2,10,10}kh4>=6=10:2#");
+    expect(group.value).toBe(8);
+    expect(
+      group.members.map(({ calculationValue, useInTotal, matchingSets }) => [
+        calculationValue,
+        useInTotal,
+        matchingSets,
+      ]),
+    ).toEqual([
+      [2, true, [membership(0, 1, 1)]],
+      [1, false, undefined],
+      [2, true, [membership(0, 1, 1)]],
+      [0, false, undefined],
+      [2, true, [membership(0, 1, 1)]],
+      [2, true, [membership(0, 1, 1)]],
     ]);
   });
 

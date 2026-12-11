@@ -31,6 +31,7 @@ import type {
   GroupNode,
   KeepNode,
   MapNode,
+  MatchSize,
   MathFunctionName,
   MaxNode,
   MinNode,
@@ -341,7 +342,7 @@ export function createUnique(
 
 export function createCriticalSuccess(
   comparePoint?: ComparePoint,
-  matchSize?: number,
+  matchSize?: MatchSize,
 ): CriticalSuccessNode {
   if (matchSize !== undefined) {
     validateMatchSize(matchSize);
@@ -357,7 +358,7 @@ export function createCriticalSuccess(
 
 export function createCriticalFailure(
   comparePoint?: ComparePoint,
-  matchSize?: number,
+  matchSize?: MatchSize,
 ): CriticalFailureNode {
   if (matchSize !== undefined) {
     validateMatchSize(matchSize);

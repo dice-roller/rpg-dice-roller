@@ -1,4 +1,4 @@
-import type { ComparePoint } from "../ast/nodes.js";
+import type { ComparePoint, MatchSize } from "../ast/nodes.js";
 import { validateMatchSize } from "../ast/validation.js";
 import type { ScoredItem } from "../results/types.js";
 import { matchesComparePoint } from "./compare-point.js";
@@ -11,7 +11,8 @@ import { matchesComparePoint } from "./compare-point.js";
  * cannot form a set. The input array and its items are left intact.
  *
  * @param items - The scored items to search, such as die results or group members.
- * @param size - The number of items per set, a safe integer of at least 2.
+ * @param size - A safe integer of at least 2 for fixed-size sets, or `"any"` for
+ * one set per value with at least two eligible occurrences.
  * @param comparePoint - An optional filter applied to each included item's current value.
  * @returns Complete sets of zero-based indexes into `items`. Each set contains its
  * indexes in input order, and sets are ordered by their first index. Any remaining
@@ -25,11 +26,12 @@ import { matchesComparePoint } from "./compare-point.js";
  * const items = [10, 3, 10, 7, 3, 10, 10, 5].map(results.createDieResult);
  * modifiers.findMatchingSets(items, 2); // [[0, 2], [1, 4], [5, 6]]
  * modifiers.findMatchingSets(items, 2, { operator: "=", value: 10 }); // [[0, 2], [5, 6]]
+ * modifiers.findMatchingSets(items, "any"); // [[0, 2, 5, 6], [1, 4]]
  * ```
  */
 export function findMatchingSets(
   items: readonly ScoredItem[],
-  size: number,
+  size: MatchSize,
   comparePoint?: ComparePoint,
 ): number[][] {
   validateMatchSize(size);
@@ -62,6 +64,13 @@ export function findMatchingSets(
       pending.delete(value);
     }
   });
+
+  if (size === "any") {
+    // The map already follows the order in which each value first appeared.
+    return Array.from(pending.values()).filter(
+      (indexes) => indexes.length >= 2,
+    );
+  }
 
   return sets.sort((a, b) => a[0] - b[0]);
 }

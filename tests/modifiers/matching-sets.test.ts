@@ -1,5 +1,9 @@
 import { createComparePoint, createNumber } from "../../src/ast/factory.js";
-import type { CompareOperator, ComparePoint } from "../../src/ast/nodes.js";
+import type {
+  CompareOperator,
+  ComparePoint,
+  MatchSize,
+} from "../../src/ast/nodes.js";
 import { ValidationError } from "../../src/errors/ValidationError.js";
 import { modifiers } from "../../src/index.js";
 import {
@@ -14,7 +18,7 @@ import type { GroupMemberResult } from "../../src/results/types.js";
 const { findMatchingSets } = modifiers;
 
 describe("findMatchingSets", () => {
-  test.each<[number[], number, number[][]]>([
+  test.each<[number[], MatchSize, number[][]]>([
     [[], 2, []],
     [[6], 2, []],
     [[1, 2, 3], 2, []],
@@ -67,7 +71,39 @@ describe("findMatchingSets", () => {
         [5, 6],
       ],
     ],
-  ])("groups values %j into sets of %i", (values, size, expected) => {
+    [[], "any", []],
+    [[6], "any", []],
+    [[6, 6], "any", [[0, 1]]],
+    [[6, 6, 6], "any", [[0, 1, 2]]],
+    [[6, 6, 6, 6], "any", [[0, 1, 2, 3]]],
+    [[6, 6, 6, 6, 6], "any", [[0, 1, 2, 3, 4]]],
+    [[6, 5, 4], "any", []],
+    [
+      [6, 5, 6, 5, 6],
+      "any",
+      [
+        [0, 2, 4],
+        [1, 3],
+      ],
+    ],
+    [
+      [4, 6, 5, 6, 4, 5, 6],
+      "any",
+      [
+        [0, 4],
+        [1, 3, 6],
+        [2, 5],
+      ],
+    ],
+    [
+      [7, 6, 5, 5, 8, 6],
+      "any",
+      [
+        [1, 5],
+        [2, 3],
+      ],
+    ],
+  ])("groups values %j with size %p", (values, size, expected) => {
     expect(findMatchingSets(values.map(createDieResult), size)).toEqual(
       expected,
     );
@@ -111,6 +147,9 @@ describe("findMatchingSets", () => {
     expect(findMatchingSets(items, 2, createComparePoint(operator, 7))).toEqual(
       expected,
     );
+    expect(
+      findMatchingSets(items, "any", createComparePoint(operator, 7)),
+    ).toEqual(expected);
   });
 
   test("keeps different qualifying values in separate sets", () => {
@@ -126,6 +165,7 @@ describe("findMatchingSets", () => {
     const excluded = excludeFromTotal(included);
 
     expect(findMatchingSets([included, excluded], 2)).toEqual([]);
+    expect(findMatchingSets([included, excluded], "any")).toEqual([]);
   });
 
   test("skips excluded indexes and includes items with a drop flag when useInTotal is true", () => {
@@ -140,6 +180,8 @@ describe("findMatchingSets", () => {
 
     expect(findMatchingSets(items, 2)).toEqual([[1, 3]]);
     expect(findMatchingSets(items.map(excludeFromTotal), 2)).toEqual([]);
+    expect(findMatchingSets(items, "any")).toEqual([[1, 3]]);
+    expect(findMatchingSets(items.map(excludeFromTotal), "any")).toEqual([]);
   });
 
   test("groups scored members of a roll group", () => {
@@ -153,48 +195,55 @@ describe("findMatchingSets", () => {
     }));
 
     expect(findMatchingSets(items, 2)).toEqual([[0, 2]]);
+    expect(findMatchingSets(items, "any")).toEqual([[0, 2]]);
   });
 
-  test("matches negative and decimal values, signed zero, and infinities, and skips NaN", () => {
-    const items = [
-      -3,
-      1.5,
-      0,
-      Infinity,
-      -Infinity,
-      NaN,
-      -3,
-      1.5,
-      -0,
-      Infinity,
-      -Infinity,
-      NaN,
-    ].map(createDieResult);
+  test.each([2, "any"] as const)(
+    "matches negative and decimal values, signed zero, and infinities, and skips NaN with %p",
+    (size) => {
+      const items = [
+        -3,
+        1.5,
+        0,
+        Infinity,
+        -Infinity,
+        NaN,
+        -3,
+        1.5,
+        -0,
+        Infinity,
+        -Infinity,
+        NaN,
+      ].map(createDieResult);
 
-    expect(findMatchingSets(items, 2)).toEqual([
-      [0, 6],
-      [1, 7],
-      [2, 8],
-      [3, 9],
-      [4, 10],
-    ]);
-    expect(findMatchingSets(items, 2, createComparePoint("=", 0))).toEqual([
-      [2, 8],
-    ]);
-  });
+      expect(findMatchingSets(items, size)).toEqual([
+        [0, 6],
+        [1, 7],
+        [2, 8],
+        [3, 9],
+        [4, 10],
+      ]);
+      expect(findMatchingSets(items, size, createComparePoint("=", 0))).toEqual(
+        [[2, 8]],
+      );
+    },
+  );
 
-  test("uses current values for grouping and comparisons after value and scoring changes", () => {
-    const items = [
-      withCalculationValue(withValue(createDieResult(2), 6), 1),
-      withCalculationValue(createDieResult(6), -1),
-      withCalculationValue(createDieResult(2), 1),
-    ];
+  test.each([2, "any"] as const)(
+    "uses current values for grouping and comparisons with %p",
+    (size) => {
+      const items = [
+        withCalculationValue(withValue(createDieResult(2), 6), 1),
+        withCalculationValue(createDieResult(6), -1),
+        withCalculationValue(createDieResult(2), 1),
+      ];
 
-    expect(findMatchingSets(items, 2)).toEqual([[0, 1]]);
-    expect(findMatchingSets(items, 2, createComparePoint("=", 6))).toEqual([
-      [0, 1],
-    ]);
-  });
+      expect(findMatchingSets(items, size)).toEqual([[0, 1]]);
+      expect(findMatchingSets(items, size, createComparePoint("=", 6))).toEqual(
+        [[0, 1]],
+      );
+    },
+  );
 
   test("accepts frozen input and uses each index even when items share a reference", () => {
     const six = Object.freeze(createDieResult(6));
@@ -208,6 +257,14 @@ describe("findMatchingSets", () => {
 
     expect(findMatchingSets(items, 2)).toEqual(expected);
     expect(findMatchingSets(items, 2)).toEqual(expected);
+    expect(findMatchingSets(items, "any")).toEqual([
+      [0, 3, 4, 5],
+      [1, 2],
+    ]);
+    expect(findMatchingSets(items, "any")).toEqual([
+      [0, 3, 4, 5],
+      [1, 2],
+    ]);
     expect(items).toEqual([6, 3, 3, 6, 6, 6].map(createDieResult));
   });
 
@@ -235,6 +292,16 @@ describe("findMatchingSets", () => {
           ),
       ),
     ).toBe(true);
+
+    const variableSets = findMatchingSets(items, "any");
+    expect(variableSets).toEqual(
+      Array.from({ length: distinctValues }, (_, value) =>
+        Array.from(
+          { length: 199 },
+          (_, index) => value + (index + 1) * distinctValues,
+        ),
+      ),
+    );
   });
 
   test.each([
@@ -247,10 +314,13 @@ describe("findMatchingSets", () => {
     -Infinity,
     Number.MAX_SAFE_INTEGER + 1,
     "2",
+    "ANY",
     null,
     undefined,
     true,
     false,
+    {},
+    [],
   ])("rejects invalid size %p even for an empty input", (size) => {
     expect(() => findMatchingSets([], size as number)).toThrow(ValidationError);
   });

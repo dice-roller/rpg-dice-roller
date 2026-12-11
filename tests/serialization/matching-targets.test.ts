@@ -21,6 +21,7 @@ describe("matching target serialization", () => {
         "4d10>=6=10:2#2sa",
         "{10,7,10,2}>=6=10:2#2sa",
         "{1,2}>=1",
+        "{10,7,10,2,10}>=6=10:2#sa",
       ].map((notation) => source.roll(notation));
 
       for (const roll of rolls) {
@@ -46,6 +47,23 @@ describe("matching target serialization", () => {
           { value: 7 },
           { value: 10, matchingSets: [pair] },
           { value: 10, matchingSets: [pair] },
+        ],
+      });
+      expect(rolls[3].result).toMatchObject({
+        type: "group",
+        node: {
+          modifiers: [
+            { rules: [{ kind: "success" }, { matchSize: "any" }] },
+            { name: "sort" },
+          ],
+        },
+        members: [
+          { value: 2 },
+          { value: 7 },
+          ...Array.from({ length: 3 }, () => ({
+            value: 10,
+            matchingSets: [pair],
+          })),
         ],
       });
 
@@ -80,7 +98,7 @@ describe("matching target serialization", () => {
 
   test("concise imports preserve supplied scores, member order and multiple memberships", () => {
     const data: ConciseRollData = {
-      notation: "{2d10>=6=10:2#2,10,10}>=6=10:2#2sa",
+      notation: "{2d10>=6=10:2#,10,10}>=6=10:2#sa",
       rolls: [
         [
           {
@@ -178,8 +196,11 @@ describe("matching target serialization", () => {
     -Infinity,
     Number.MAX_SAFE_INTEGER + 1,
     "2",
+    "ANY",
     null,
     true,
+    {},
+    [],
   ])("rejects invalid imported AST matchSize %p", (matchSize) => {
     const data = new Roll("2d{10}=10#2").export();
     const node = data.result.node;

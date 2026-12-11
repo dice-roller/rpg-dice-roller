@@ -751,7 +751,7 @@ function comparePoint(value: unknown, path: string): ComparePoint {
 
 function matchSize(value: unknown, path: string): void {
   if (!isMatchingSetSize(value)) {
-    fail(path, "expected a safe integer of at least 2");
+    fail(path, 'expected "any" or a safe integer of at least 2');
   }
 }
 
