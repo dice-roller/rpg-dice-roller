@@ -70,6 +70,7 @@ import type {
   GroupNode,
   KeepNode,
   MapNode,
+  MatchSize,
   MathFunctionName,
   MaxNode,
   MinNode,
@@ -312,6 +313,8 @@ export function explodeMatchingBatch(
  * Builds a target block beginning with a success rule. Later rules claim items first.
  * Amounts are 1–10 per claimed item and default to 1. For example, a rule with
  * `amount: 2, matchSize: 2` scores two per item in a complete pair of included items.
+ * In `5d10>=6=10:2#=10:3#3`, the last rule claims complete triples first.
+ * If all five dice roll 10, the two remaining dice form one set under the bare `#` rule.
  */
 export function target(rules: readonly TargetRule[]): TargetNode;
 /** Count successes and optional failures using unweighted compare points. */
@@ -441,22 +444,24 @@ export function unique(
 
 /**
  * Builds a critical success modifier with a compare point that defaults to the die's maximum.
- * An optional `matchSize` restricts the flag to complete sets of included dice with equal values.
+ * An optional `matchSize` restricts the flag to equal-valued included dice in
+ * complete sets, with `"any"` (bare `#`) grouping all occurrences when at least two match.
  */
 export function criticalSuccess(
   comparePoint?: ComparePoint,
-  matchSize?: number,
+  matchSize?: MatchSize,
 ): CriticalSuccessNode {
   return createCriticalSuccess(optionalComparePoint(comparePoint), matchSize);
 }
 
 /**
  * Builds a critical failure modifier with a compare point that defaults to the die's minimum.
- * An optional `matchSize` restricts the flag to complete sets of included dice with equal values.
+ * An optional `matchSize` restricts the flag to equal-valued included dice in
+ * complete sets, with `"any"` (bare `#`) grouping all occurrences when at least two match.
  */
 export function criticalFailure(
   comparePoint?: ComparePoint,
-  matchSize?: number,
+  matchSize?: MatchSize,
 ): CriticalFailureNode {
   return createCriticalFailure(optionalComparePoint(comparePoint), matchSize);
 }

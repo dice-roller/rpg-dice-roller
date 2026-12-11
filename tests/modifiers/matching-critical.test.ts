@@ -10,6 +10,28 @@ type MatchingExample = [notation: string, rolls: number[], sets: number[][]];
 
 describe("matching critical flags", () => {
   test.each<MatchingExample>([
+    ["4d10cs#", [10, 10, 10, 7], [[0, 1, 2]]],
+    ["4d10cs#2", [10, 10, 10, 7], [[0, 1]]],
+    ["4d10cs#", [10, 7, 7, 1], []],
+    ["4d10cf#", [1, 1, 1, 7], [[0, 1, 2]]],
+    ["4d10cf#", [1, 7, 7, 10], []],
+    [
+      "6d6cs>=4#",
+      [4, 5, 4, 6, 5, 5],
+      [
+        [0, 2],
+        [1, 4, 5],
+      ],
+    ],
+    [
+      "6d6cf<=3#",
+      [1, 2, 1, 3, 2, 2],
+      [
+        [0, 2],
+        [1, 4, 5],
+      ],
+    ],
+    ["(0)d6cf#", [], []],
     ["4d10cs=10#2", [10, 3, 10, 7], [[0, 2]]],
     ["4d10cs=10#2", [10, 3, 6, 7], []],
     ["4d10cs=10#2", [10, 10, 10, 7], [[0, 1]]],
@@ -110,26 +132,29 @@ describe("matching critical flags", () => {
     expect(result.value).toBe(0);
   });
 
-  test("resolves defaults from custom die bounds even when neither bound is rolled", () => {
-    const notation = "6d{-4,2,12}cs#2cf#2";
-    const all = evaluatePool(notation, { rolls: [0, 1, 2, 0, 1, 2] });
-    expect(all.rolls.map(({ flags }) => flags)).toEqual([
-      ["critical-failure"],
-      [],
-      ["critical-success"],
-      ["critical-failure"],
-      [],
-      ["critical-success"],
-    ]);
+  test.each(["#2", "#"])(
+    "resolves default compare points alongside %s",
+    (suffix) => {
+      const notation = `6d{-4,2,12}cs${suffix}cf${suffix}`;
+      const all = evaluatePool(notation, { rolls: [0, 1, 2, 0, 1, 2] });
+      expect(all.rolls.map(({ flags }) => flags)).toEqual([
+        ["critical-failure"],
+        [],
+        ["critical-success"],
+        ["critical-failure"],
+        [],
+        ["critical-success"],
+      ]);
 
-    const interior = evaluatePool(notation, { rolls: [1, 1, 1, 1, 1, 1] });
-    expect(
-      interior.rolls.every(
-        ({ flags, matchingSets }) =>
-          flags.length === 0 && matchingSets === undefined,
-      ),
-    ).toBe(true);
-  });
+      const interior = evaluatePool(notation, { rolls: [1, 1, 1, 1, 1, 1] });
+      expect(
+        interior.rolls.every(
+          ({ flags, matchingSets }) =>
+            flags.length === 0 && matchingSets === undefined,
+        ),
+      ).toBe(true);
+    },
+  );
 
   test.each<
     [prefix: string, suffix: string, draws: number[], currentValue: number]
@@ -139,6 +164,8 @@ describe("matching critical flags", () => {
     ["2d6map(2.5)>=1", "cs=2.5#2", [2, 3], 2.5],
     ["2d6!!=6>=1", "cs=8#2", [6, 6, 2, 2], 8],
     ["2d6ro<=2>=1", "cf=5#2", [1, 2, 5, 5], 5],
+    ["3d6min4>=1", "cs=4#", [1, 3, 2], 4],
+    ["3d6max3>=1", "cf=3#", [5, 6, 4], 3],
   ])(
     "uses current values after earlier modifiers in %s%s",
     (prefix, suffix, rolls, value) => {
@@ -154,7 +181,7 @@ describe("matching critical flags", () => {
       );
       expect(
         plain.rolls.map(({ calculationValue }) => calculationValue),
-      ).toEqual([1, 1]);
+      ).toEqual(plain.rolls.map(() => 1));
       expect(result.rolls).toEqual(
         plain.rolls.map((item) => ({
           ...item,
@@ -174,13 +201,16 @@ describe("matching critical flags", () => {
     ["3d10kl2cf#2", [1, 1, 7], [[0, 1]]],
     ["4d10cs#2dl1", [10, 10, 10, 10], [[1, 2]]],
     ["3d10cs#2kh1dh1", [10, 10, 7], []],
+    ["4d10kh1cs#", [10, 10, 10, 7], []],
+    ["4d10cs#dl1", [10, 10, 10, 10], [[1, 2, 3]]],
+    ["4d10kl2cf#", [1, 1, 1, 7], [[0, 1]]],
   ])("uses final eligibility for %s", (notation, rolls, sets) => {
     const critical = notation.includes("cs") ? "cs" : "cf";
-    const plain = evaluatePool(notation.replace(`${critical}#2`, ""), {
+    const plain = evaluatePool(notation.replace(/c[fs]#2?/, ""), {
       rolls,
     });
     const result = evaluatePool(notation, { rolls });
-    const ordinary = evaluatePool(notation.replace("#2", ""), { rolls });
+    const ordinary = evaluatePool(notation.replace(/#2?/, ""), { rolls });
     const flag = critical === "cs" ? "critical-success" : "critical-failure";
     const modifierIndex = result.node.modifiers.findIndex(
       ({ name }) => name === flag,
@@ -254,15 +284,51 @@ describe("matching critical flags", () => {
     ).toBe(true);
   });
 
+  test("keeps independent fixed and variable memberships alongside target scores after sorting", () => {
+    const result = evaluatePool("6d10>=1:2#cf>=1#2cs>=1#sd", {
+      rolls: [1, 10, 1, 10, 1, 5],
+    });
+    const target = (setIndex: number, value: number) => ({
+      modifierIndex: 0,
+      setIndex,
+      ruleIndex: 0,
+      value,
+    });
+    const critical = (
+      modifierIndex: number,
+      setIndex: number,
+      value: number,
+    ) => ({ modifierIndex, setIndex, value });
+    expect(result.value).toBe(10);
+    expect(result.rolls.map(({ value }) => value)).toEqual([
+      10, 10, 5, 1, 1, 1,
+    ]);
+    expect(
+      result.rolls.map(({ calculationValue }) => calculationValue),
+    ).toEqual([2, 2, 0, 2, 2, 2]);
+    const tens = [target(1, 10), critical(2, 1, 10), critical(1, 1, 10)];
+    const ones = [target(0, 1), critical(2, 0, 1)];
+    expect(memberships(result)).toEqual([
+      tens,
+      tens,
+      undefined,
+      [...ones, critical(1, 0, 1)],
+      [...ones, critical(1, 0, 1)],
+      ones,
+    ]);
+  });
+
   test.each([
-    [modifiers.criticalSuccessHandler, ast.criticalSuccess],
-    [modifiers.criticalFailureHandler, ast.criticalFailure],
+    [modifiers.criticalSuccessHandler, ast.criticalSuccess, 2],
+    [modifiers.criticalFailureHandler, ast.criticalFailure, 2],
+    [modifiers.criticalSuccessHandler, ast.criticalSuccess, "any"],
+    [modifiers.criticalFailureHandler, ast.criticalFailure, "any"],
   ] as const)(
     "only clears memberships from its own indexed matching application",
-    (handler, build) => {
+    (handler, build, size) => {
       const modifier: ast.CriticalSuccessNode | ast.CriticalFailureNode = build(
         ast.compare("=", 4),
-        2,
+        size,
       );
       const direct: modifiers.ModifierHandler<typeof modifier> = handler;
       const stale = { modifierIndex: 1, setIndex: 0, value: 7 };
@@ -302,7 +368,7 @@ describe("matching critical flags", () => {
           matchingSets: [unrelated, fresh],
         },
         { ...die, flags: [handler.name], matchingSets: [fresh] },
-        items[3],
+        size === "any" ? { ...items[3], matchingSets: [fresh] } : items[3],
         items[4],
       ]);
       expect(unindexed).toEqual([

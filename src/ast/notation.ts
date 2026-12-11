@@ -10,6 +10,7 @@ import type {
   DescriptionNode,
   DieNode,
   ExpressionNode,
+  MatchSize,
   ModifierNode,
   PoolNode,
 } from "./nodes.js";
@@ -77,8 +78,9 @@ export function modifierToNotation(modifier: ModifierNode): string {
   }
 }
 
-function writeMatchSize(size: number | undefined): string {
-  return size === undefined ? "" : `#${size}`;
+function writeMatchSize(size: MatchSize | undefined): string {
+  if (size === undefined) return "";
+  return size === "any" ? "#" : `#${size}`;
 }
 
 function write(node: ExpressionNode): string {

@@ -69,9 +69,46 @@ describe("critical matching serialization", () => {
     },
   );
 
+  test.each(EXPORT_FORMATS)(
+    "round-trips variable critical sets alongside a fixed-size target through %s",
+    (format) => {
+      const source = new Roller();
+      const draws = [10, 1, 10, 1, 10, 1];
+      jest
+        .spyOn(source.generator, "integer")
+        .mockImplementation((min) => draws.shift() ?? min);
+      const roll = source.roll("6d10>=6=10:2#2cs#cf#sd");
+      const restoredRoll = Roll.import(roll.export(format));
+      expect(restoredRoll.result).toEqual(roll.result);
+      expect(restoredRoll.toString()).toBe(roll.toString());
+      expect(restoredRoll.result).toMatchObject({
+        node: {
+          modifiers: [
+            { name: "target", rules: [{ kind: "success" }, { matchSize: 2 }] },
+            { name: "critical-success", matchSize: "any" },
+            { name: "critical-failure", matchSize: "any" },
+            { name: "sort" },
+          ],
+        },
+        rolls: [
+          { value: 10, matchingSets: [targetPair, successPair] },
+          { value: 10, matchingSets: [targetPair, successPair] },
+          { value: 10, matchingSets: [successPair] },
+          ...Array.from({ length: 3 }, () => ({
+            value: 1,
+            matchingSets: [{ ...failurePair, value: 1 }],
+          })),
+        ],
+      });
+      const history = new Roller();
+      history.import(source.export(format));
+      expect(history.history.rolls[0].result).toEqual(restoredRoll.result);
+    },
+  );
+
   test("concise inputs retain supplied finished roll order, scores, flags and memberships", () => {
     const data: ConciseRollData = {
-      notation,
+      notation: "8d10>=6=10:2#2cs=10#cf<=7#sd",
       rolls: [
         [
           {
@@ -100,6 +137,10 @@ describe("critical matching serialization", () => {
     expect(next).not.toHaveBeenCalled();
     expect(imported.total).toBe(24);
     if (imported.result.type !== "pool") throw new Error("Expected a pool");
+    expect(imported.result.node.modifiers.slice(1, 3)).toMatchObject([
+      { name: "critical-success", matchSize: "any" },
+      { name: "critical-failure", matchSize: "any" },
+    ]);
     expect(imported.result.rolls.map(({ value }) => value)).toEqual([
       10, 10, 10, 10, 7, 7, 3, 2,
     ]);
@@ -124,8 +165,11 @@ describe("critical matching serialization", () => {
         -Infinity,
         Number.MAX_SAFE_INTEGER + 1,
         "2",
+        "ANY",
         true,
         null,
+        {},
+        [],
       ]) {
         const data = new Roll(matchingNotation).export();
         const node = data.result.node;

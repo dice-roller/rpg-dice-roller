@@ -365,6 +365,7 @@ TargetAmountValue
   }
   / .? { expected("a target amount between 1 and 10 after ':'"); }
 
+// Read a numeric suffix when present. Arithmetic operators remain outside the suffix.
 MatchSize
   = "#" @MatchSizeValue
 
@@ -376,7 +377,7 @@ MatchSizeValue
     }
     return size;
   }
-  / .? { expected("a matching set size of at least 2 after '#'"); }
+  / "" { return "any"; }
 
 // `d1`, `dl1`, `dh1` (lowest by default)
 DropModifier
@@ -418,24 +419,17 @@ UniqueModifier
     return ast.createUnique(once !== null, comparePoint ?? undefined, limit ?? undefined);
   }
 
-// `cs`, `cs>18`, `cs=10#2`
+// `cs`, `cs>18`, `cs=10#2`, `cs#`
 CriticalSuccessModifier
-  = "cs" comparePoint:ComparePoint? matchSize:CriticalMatchSize? {
+  = "cs" comparePoint:ComparePoint? matchSize:MatchSize? {
     return ast.createCriticalSuccess(comparePoint ?? undefined, matchSize ?? undefined);
   }
 
-// `cf`, `cf<3`, `cf#2`
+// `cf`, `cf<3`, `cf#2`, `cf#`
 CriticalFailureModifier
-  = "cf" comparePoint:ComparePoint? matchSize:CriticalMatchSize? {
+  = "cf" comparePoint:ComparePoint? matchSize:MatchSize? {
     return ast.createCriticalFailure(comparePoint ?? undefined, matchSize ?? undefined);
   }
-
-// Prevent a trailing compare point from being read as Target or an expression comparison.
-// As with Target, `!=` begins an Explode modifier at this boundary.
-CriticalMatchSize
-  = size:MatchSize (!"!=" CompareOperator {
-    error("A critical compare point must appear before the matching set size");
-  })? { return size; }
 
 // `s`, `sa`, `sd` (ascending by default)
 SortModifier

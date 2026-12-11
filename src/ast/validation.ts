@@ -5,7 +5,7 @@ import {
   COMPARE_OPERATORS,
   MATH_FUNCTION_NAMES,
 } from "./nodes.js";
-import type { ExpressionNode } from "./nodes.js";
+import type { ExpressionNode, MatchSize } from "./nodes.js";
 
 /** Validates expression structure without resolving any references. */
 export function validateExpression(
@@ -313,15 +313,15 @@ export function isPositiveSafeInteger(value: unknown): value is number {
 }
 
 /** Whether a value is a valid size for a complete matching set. */
-export function isMatchingSetSize(value: unknown): value is number {
-  return isPositiveSafeInteger(value) && value >= 2;
+export function isMatchingSetSize(value: unknown): value is MatchSize {
+  return value === "any" || (isPositiveSafeInteger(value) && value >= 2);
 }
 
 /** Validates a supplied matching set size. Optional callers skip this check when absent. */
-export function validateMatchSize(value: unknown): asserts value is number {
+export function validateMatchSize(value: unknown): asserts value is MatchSize {
   if (!isMatchingSetSize(value)) {
     throw new ValidationError(
-      "Matching set size must be a safe integer of at least 2",
+      'Matching set size must be "any" or a safe integer of at least 2',
     );
   }
 }

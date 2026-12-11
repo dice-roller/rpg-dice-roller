@@ -263,6 +263,13 @@ export interface ExplodeMatchingBatchNode {
   readonly limit?: number;
 }
 
+/**
+ * A safe integer of at least 2 creates complete sets of that size (`#2`, `#3`, etc.).
+ * `"any"` (bare `#`) groups all eligible occurrences of each value into one set
+ * when at least two occur. Omitting the size applies the modifier to individual items.
+ */
+export type MatchSize = number | "any";
+
 /** A target rule that can apply to individual items or complete sets of equal-valued items. */
 export interface TargetRule {
   /** Whether the rule contributes a positive or negative score. */
@@ -273,9 +280,9 @@ export interface TargetRule {
   readonly amount?: number;
   /**
    * If supplied, claim only complete sets of equal-valued items with `useInTotal: true`.
-   * Must be a safe integer of at least 2. Incomplete sets remain available to earlier rules.
+   * Unclaimed items remain available to earlier rules.
    */
-  readonly matchSize?: number;
+  readonly matchSize?: MatchSize;
 }
 
 /**
@@ -345,27 +352,25 @@ export interface UniqueNode {
 }
 
 /**
- * `cs[comparePoint][#size]`, defaulting to the resolved die's maximum.
- * Write an adjacent Target first, as in `6d10>=6=10:2#2cs=10#2`.
+ * `cs[comparePoint][#size]` or `cs[comparePoint]#`, defaulting to the resolved die's maximum.
  */
 export interface CriticalSuccessNode {
   readonly type: "modifier";
   readonly name: "critical-success";
   readonly comparePoint?: ComparePoint;
-  /** A safe integer of at least 2. Only complete sets of included, equal-valued dice qualify. */
-  readonly matchSize?: number;
+  /** Only complete sets of included, equal-valued dice qualify when supplied. */
+  readonly matchSize?: MatchSize;
 }
 
 /**
- * `cf[comparePoint][#size]`, defaulting to the resolved die's minimum.
- * Write an adjacent Target first, as in `6d10>=6cf=1#2`.
+ * `cf[comparePoint][#size]` or `cf[comparePoint]#`, defaulting to the resolved die's minimum.
  */
 export interface CriticalFailureNode {
   readonly type: "modifier";
   readonly name: "critical-failure";
   readonly comparePoint?: ComparePoint;
-  /** A safe integer of at least 2. Only complete sets of included, equal-valued dice qualify. */
-  readonly matchSize?: number;
+  /** Only complete sets of included, equal-valued dice qualify when supplied. */
+  readonly matchSize?: MatchSize;
 }
 
 /** `s`, `sa`, `sd`. */

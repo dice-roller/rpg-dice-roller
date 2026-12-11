@@ -47,6 +47,14 @@ describe("public API documentation", () => {
     expect(
       read("rpg-dice-roller/namespaces/dice/classes/DieRegistry.md"),
     ).toContain("DieRegistry");
+    expect(
+      read("rpg-dice-roller/namespaces/ast/type-aliases/MatchSize.md"),
+    ).toContain("bare `#`");
+    expect(
+      read(
+        "rpg-dice-roller/namespaces/modifiers/functions/findMatchingSets.md",
+      ),
+    ).toContain("MatchSize");
     expect(read("index.md")).toContain("The technical API");
     expect(read("classes/Evaluator.md")).toContain("Class: Evaluator");
     expect(existsSync(join(output, "parser/generated"))).toBe(false);

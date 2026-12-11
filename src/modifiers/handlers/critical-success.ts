@@ -3,9 +3,10 @@ import type { ModifierHandler } from "../types.js";
 import { applyCriticalFlag } from "./critical.js";
 
 /**
- * `cs`, `cs>18`, `cs#2`: flags rolls that meet the compare point (the die's max by default)
- * as `critical-success`. With `#size`, only complete sets of included dice with equal current
- * values qualify. Set memberships are recorded when the source modifier index is available.
+ * Flags rolls that meet the compare point (the die's max by default) as `critical-success`.
+ * `cs#2` matches complete pairs, while `cs#` matches all occurrences of a repeated
+ * value. Only included dice qualify for sets, based on their current values.
+ * Set memberships are recorded when the source modifier index is available.
  *
  * Flags and memberships are presentational and leave values and totals intact.
  */
