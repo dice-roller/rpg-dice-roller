@@ -79,7 +79,9 @@ export function modifierToNotation(modifier: ModifierNode): string {
 }
 
 function writeMatchSize(size: MatchSize | undefined): string {
-  if (size === undefined) return "";
+  if (size === undefined) {
+    return "";
+  }
   return size === "any" ? "#" : `#${size}`;
 }
 
