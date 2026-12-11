@@ -791,6 +791,7 @@ function modifier(value: unknown, path: string): void {
       optional(node.comparePoint, `${path}.comparePoint`, comparePoint);
       optional(node.limit, `${path}.limit`, positiveSafeInteger);
       optional(node.amount, `${path}.amount`, positiveSafeInteger);
+      optional(node.matchSize, `${path}.matchSize`, matchSize);
       break;
     case "explode-matching-batch":
       optional(node.comparePoint, `${path}.comparePoint`, comparePoint);

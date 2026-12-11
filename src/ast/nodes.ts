@@ -240,17 +240,19 @@ export type PoolEnd = "h" | "l";
 /** `a`scending or `d`escending. */
 export type SortDirection = "a" | "d";
 
-/** `!`, `!!` (compound), `!p` (penetrate), `!!p`. */
+/** `!`, `!!` (compound), `!p` (penetrate), `!!p`, each with an optional matching suffix. */
 export interface ExplodeNode {
   readonly type: "modifier";
   readonly name: "explode";
   readonly compound: boolean;
   readonly penetrate: boolean;
   readonly comparePoint?: ComparePoint;
-  /** Maximum additional explosions per initial die; omitted limits use the context cap. */
+  /** Maximum additional generations per initial die, or across the pool with matching. */
   readonly limit?: number;
   /** Number of child dice generated for each matching roll; omitted amounts use 1. */
   readonly amount?: number;
+  /** Restricts explosions to complete equal-valued sets in each generation. */
+  readonly matchSize?: MatchSize;
 }
 
 /** `!m[limit][comparePoint][f failureComparePoint]` */

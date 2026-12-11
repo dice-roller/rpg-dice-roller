@@ -208,9 +208,13 @@ export function createExplode(
   comparePoint?: ComparePoint,
   limit?: number,
   amount?: number,
+  matchSize?: MatchSize,
 ): ExplodeNode {
   const normalizedLimit = normalizeModifierLimit(limit);
   const normalizedAmount = normalizeModifierAmount(amount);
+  if (matchSize !== undefined) {
+    validateMatchSize(matchSize);
+  }
 
   return {
     type: "modifier",
@@ -220,6 +224,7 @@ export function createExplode(
     ...(comparePoint && { comparePoint }),
     ...(normalizedLimit !== undefined && { limit: normalizedLimit }),
     ...(normalizedAmount !== undefined && { amount: normalizedAmount }),
+    ...(matchSize !== undefined && { matchSize }),
   };
 }
 

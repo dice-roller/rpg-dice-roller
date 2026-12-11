@@ -502,3 +502,57 @@ describe("invalid input", () => {
     expect(build).toThrow(ValidationError);
   });
 });
+
+describe("matching explosion builders", () => {
+  test.each([2, "any"] as const)(
+    "passes match size %s through the factory",
+    (matchSize) => {
+      const point = compare(">=", 4);
+      const options = {
+        compound: true,
+        penetrate: true,
+        comparePoint: point,
+        limit: 2,
+        amount: 3,
+        matchSize,
+      };
+      expect(explode(options)).toEqual(
+        createExplode(true, true, point, 2, 3, matchSize),
+      );
+      expect(explode(options)).toHaveProperty("matchSize", matchSize);
+      expect(explode()).not.toHaveProperty("matchSize");
+      expect(createExplode(false, false)).not.toHaveProperty("matchSize");
+    },
+  );
+
+  test.each([
+    0,
+    1,
+    -2,
+    2.5,
+    NaN,
+    Infinity,
+    -Infinity,
+    Number.MAX_SAFE_INTEGER + 1,
+    "2",
+    "ANY",
+    true,
+    null,
+    {},
+    [],
+  ])("rejects invalid match size %p through both constructors", (matchSize) => {
+    expect(() => explode({ matchSize: matchSize as number })).toThrow(
+      /Matching set size/,
+    );
+    expect(() =>
+      createExplode(
+        false,
+        false,
+        undefined,
+        undefined,
+        undefined,
+        matchSize as number,
+      ),
+    ).toThrow(/Matching set size/);
+  });
+});

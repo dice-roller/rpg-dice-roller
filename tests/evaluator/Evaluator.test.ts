@@ -1,6 +1,7 @@
 import {
   binary,
   die,
+  explode,
   fn,
   negate,
   num,
@@ -507,4 +508,46 @@ describe("sumIncluded", () => {
       ]),
     ).toThrow(EvaluationError);
   });
+});
+
+test("validates explosion matching options before a custom handler can run", () => {
+  const registry = new ModifierRegistry();
+  const apply = jest.fn(() => []);
+  registry.register({ name: "explode", order: 4, appliesTo: ["pool"], apply });
+  const evaluator = new Evaluator({
+    dice: new DieRegistry(),
+    modifiers: registry,
+  });
+  const ctx = createRollContext();
+  for (const matchSize of [
+    0,
+    1,
+    -2,
+    2.5,
+    NaN,
+    Infinity,
+    -Infinity,
+    Number.MAX_SAFE_INTEGER + 1,
+    "2",
+    "ANY",
+    true,
+    null,
+    {},
+    [],
+  ]) {
+    const modifier = { ...explode(), matchSize: matchSize as number };
+    expect(() =>
+      evaluator.evaluate(pool(2, 6, { modifiers: [modifier] }), ctx),
+    ).toThrow(ValidationError);
+  }
+  expect(apply).not.toHaveBeenCalled();
+
+  for (const matchSize of [2, "any"] as const) {
+    const modifier = explode({ matchSize });
+    evaluator.evaluate(pool(2, 6, { modifiers: [modifier] }), ctx);
+    expect(apply).toHaveBeenLastCalledWith(
+      expect.any(Array),
+      expect.objectContaining({ modifier, modifierIndex: 0 }),
+    );
+  }
 });

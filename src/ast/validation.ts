@@ -219,6 +219,9 @@ function validateModifierStructure(value: unknown): void {
 
   switch (modifier.name) {
     case "explode":
+      if (modifier.matchSize !== undefined) {
+        validateMatchSize(modifier.matchSize);
+      }
       valid =
         typeof modifier.compound === "boolean" &&
         typeof modifier.penetrate === "boolean" &&

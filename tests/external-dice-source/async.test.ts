@@ -259,3 +259,28 @@ describe("asynchronous external dice sources", () => {
     await expect(result).resolves.toMatchObject({ total: 3 });
   });
 });
+
+test("sync and async drivers consume the same matching generation draws in order", async () => {
+  const faces = [6, 4, 6, 3, 4, 2, 5, 1, 3, 5, 2, 4];
+  const notation = "6d6!>=4#>=4";
+  let syncIndex = 0;
+  let asyncIndex = 0;
+  const syncCallback = jest.fn(() => faces[syncIndex++]);
+  const asyncCallback = jest.fn(async () => {
+    await Promise.resolve();
+    return faces[asyncIndex++];
+  });
+  const synchronous = new Roll(notation, {
+    drawDie: { drawMode: "sync", callback: syncCallback },
+  });
+  const asynchronous = await Roll.create(notation, {
+    drawDie: { drawMode: "async", callback: asyncCallback },
+  });
+  expect(asynchronous.result).toEqual(synchronous.result);
+  expect(asynchronous.total).toBe(7);
+  expect(syncCallback).toHaveBeenCalledTimes(faces.length);
+  expect(asyncCallback.mock.calls).toEqual(syncCallback.mock.calls);
+  for (const [request] of asyncCallback.mock.calls as unknown[][]) {
+    expect(request).toMatchObject({ factoryName: "standard", min: 1, max: 6 });
+  }
+});
