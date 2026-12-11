@@ -24,36 +24,6 @@ npm install @dice-roller/rpg-dice-roller
 
 Check out the documentation at https://dice-roller.github.io/documentation
 
-## Matching-set explosions
-
-Add `#2`, `#3`, or another fixed set size after an explosion's compare point
-to explode complete sets of that size. Bare `#` explodes every included die
-of a given value when at least two eligible dice show it. For example,
-`6d6!#2` explodes pairs of sixes, and `6d6!>=4#` explodes matching fours,
-fives and sixes. The compare point defaults to the die's maximum face.
-
-Each matched die generates one child by default. An amount such as the
-`:2` in `6d6!:2=6#2` generates two children per matched die. Each set must
-fit in the remaining generated-roll budget in full. A set that cannot fit
-is skipped, and smaller sets later in that generation can still explode.
-A limit such as the `2` in `6d6!2#2` caps the number of additional
-generations, subject to the context's iteration limit.
-
-All children drawn in the same generation form one new matching pool.
-Sets are drawn in order of their first member, then in member and child
-order. The displayed results follow each original die with its own
-descendants in depth-first order. With `p`, children match on their raw
-faces and contribute one less. With `!!`, each original die absorbs its
-own descendants and carries their distinct matching set memberships.
-Those memberships record which sets the root participated in through
-its descendants, without tracking individual member counts.
-
-`!m` operates on complete matching batches. The `#` suffix on `!` selects
-eligible equal-valued subsets within each generation. For example,
-`6d6!>=4#>=4` models automatic exploding multiples followed by success
-counting in *Tunnels & Trolls: A New Age*. Optional continuation,
-exceptional successes and cumulative dramatic setbacks are separate rules.
-
 
 ## Import finished dice results
 
