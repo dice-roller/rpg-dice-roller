@@ -272,9 +272,11 @@ export function compare(
  * --------------------------------------------------------------------------------------------- */
 
 /**
- * Explode matching rolls. An optional positive safe-integer `limit` bounds generations per
- * initial die and is capped by the roll context's `maxIterations`; `amount` is the positive
- * safe-integer number of child dice generated per match and defaults to 1.
+ * Explodes rolls meeting the compare point, which defaults to the die's maximum.
+ * Use `matchSize` to require complete equal-valued sets within each generation.
+ * A positive safe-integer `limit` bounds additional generations per initial die, or
+ * across the pool with matching, and is capped by the context's `maxIterations`.
+ * The positive safe-integer `amount` defaults to one child per triggering die.
  */
 export function explode(
   options: {
@@ -283,6 +285,7 @@ export function explode(
     comparePoint?: ComparePoint;
     limit?: number;
     amount?: number;
+    matchSize?: MatchSize;
   } = {},
 ): ExplodeNode {
   return createExplode(
@@ -291,6 +294,7 @@ export function explode(
     optionalComparePoint(options.comparePoint),
     options.limit,
     options.amount,
+    options.matchSize,
   );
 }
 

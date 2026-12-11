@@ -1417,3 +1417,19 @@ describe("generated roll budgets", () => {
     });
   });
 });
+
+test("matching explosion amount is atomic while an ordinary explosion can spend a partial amount", () => {
+  const limits = { maxGeneratedRolls: 3 };
+  const rolls = [6, 6, 1, 2, 3];
+  expect(rollsOf(evaluatePool("2d6!:2#2", { limits, rolls }))).toEqual([
+    "6",
+    "6",
+  ]);
+  expect(rollsOf(evaluatePool("2d6!:2", { limits, rolls }))).toEqual([
+    "6!",
+    "1",
+    "2",
+    "6!",
+    "3",
+  ]);
+});

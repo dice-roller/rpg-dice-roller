@@ -307,10 +307,10 @@ MapModifier
     return ast.createMap(expression);
   }
 
-// `!`, `!!` (compound), `!p` (penetrate), with optional additional-roll limit and amount
+// `!`, `!!` (compound), `!p` (penetrate), with optional limit, amount and matching suffix
 ExplodeModifier
-  = "!" compound:"!"? penetrate:"p"? limit:ModifierLimit? amount:ModifierAmount? comparePoint:ComparePoint? {
-    return ast.createExplode(compound !== null, penetrate !== null, comparePoint ?? undefined, limit ?? undefined, amount ?? undefined);
+  = "!" compound:"!"? penetrate:"p"? limit:ModifierLimit? amount:ModifierAmount? comparePoint:ComparePoint? matchSize:MatchSize? {
+    return ast.createExplode(compound !== null, penetrate !== null, comparePoint ?? undefined, limit ?? undefined, amount ?? undefined, matchSize ?? undefined);
   }
 
 ExplodeMatchingBatchModifier

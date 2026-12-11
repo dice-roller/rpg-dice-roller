@@ -104,7 +104,25 @@ export function repeatableDie(
     number
   >;
 } {
-  if (!die || !rollDie) {
+  if (!rollDie) {
+    throw new EvaluationError(
+      `The "${modifier.name}" modifier can only be used on a dice pool`,
+    );
+  }
+
+  return {
+    die: repeatablePoolDie({ modifier, die }, action, hasItems),
+    rollDie,
+  };
+}
+
+/** Validates the pool die independently of the draw callback used to repeat it. */
+export function repeatablePoolDie(
+  { modifier, die }: Pick<ModifierInput, "modifier" | "die">,
+  action: string,
+  hasItems: boolean,
+): ResolvedDie {
+  if (!die) {
     throw new EvaluationError(
       `The "${modifier.name}" modifier can only be used on a dice pool`,
     );
@@ -116,7 +134,7 @@ export function repeatableDie(
     );
   }
 
-  return { die, rollDie };
+  return die;
 }
 
 /**

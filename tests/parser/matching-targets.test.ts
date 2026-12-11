@@ -24,6 +24,8 @@ describe("matching target notation and validation", () => {
     "6d10>=6f=1#",
     "6d10>=6f=1:2#",
     "6d10>=6=10:2#cs#",
+    "2d10!#2=10#2",
+    "6d10!#>=6#",
   ])("round-trips %s", (notation) => {
     const node = parser.parse(notation);
 
@@ -72,13 +74,11 @@ describe("matching target notation and validation", () => {
     "2d10=10:2:3#2",
     "2d10=10:11#2",
     "2d10#2",
-    "2d10!#2",
     "2d10!m=10#2",
     "2d10r=1#2",
     "2d10u#2",
     "2d10kh1#2",
     "6d10#",
-    "6d10!#",
     "6d10!m#",
     "6d10r#",
     "6d10u#",
