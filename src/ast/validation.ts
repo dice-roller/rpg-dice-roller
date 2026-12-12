@@ -237,6 +237,9 @@ function validateModifierStructure(value: unknown): void {
         compare(modifier.failureComparePoint);
       break;
     case "re-roll":
+      if (modifier.matchSize !== undefined) {
+        validateMatchSize(modifier.matchSize);
+      }
       valid =
         typeof modifier.once === "boolean" &&
         optionalNumber("limit") &&

@@ -862,6 +862,7 @@ function modifier(value: unknown, path: string): void {
 
       if (node.name === "re-roll") {
         optional(node.amount, `${path}.amount`, positiveSafeInteger);
+        optional(node.matchSize, `${path}.matchSize`, matchSize);
       }
 
       if (node.once && node.limit !== undefined && node.limit !== 1) {
