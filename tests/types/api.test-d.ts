@@ -40,6 +40,8 @@ const matchingRule = {
   matchSize: 2,
 } satisfies ast.TargetRule;
 accepts<ast.TargetNode>(ast.target([matchingRule]));
+accepts<ast.ReRollNode>(ast.reRoll({ matchSize: "any" }));
+accepts<ast.MatchSize | undefined>(ast.reRoll({ matchSize: 2 }).matchSize);
 declare const modifierInput: modifiers.ModifierInput;
 accepts<number | undefined>(modifierInput.modifierIndex);
 declare const membership: results.MatchingSetMembership;

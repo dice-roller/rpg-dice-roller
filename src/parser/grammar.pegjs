@@ -401,13 +401,13 @@ DropQuantity
   / value:ComputedValue { return value; }
   / .? { expected("a positive drop quantity (e.g. dl1)"); }
 
-// `r`, `ro`, `r3`, `r<3`
+// `r`, `ro`, `r3`, `r<3`, `ro#2`, `r2:3>=4#`
 ReRollModifier
-  = "r" once:"o"? limit:ModifierLimit? amount:ModifierAmount? comparePoint:ComparePoint? {
+  = "r" once:"o"? limit:ModifierLimit? amount:ModifierAmount? comparePoint:ComparePoint? matchSize:MatchSize? {
     if (once !== null && limit !== null) {
       error("A re-roll modifier cannot combine the once alias and a numeric limit");
     }
-    return ast.createReRoll(once !== null, comparePoint ?? undefined, limit ?? undefined, amount ?? undefined);
+    return ast.createReRoll(once !== null, comparePoint ?? undefined, limit ?? undefined, amount ?? undefined, matchSize ?? undefined);
   }
 
 // `u`, `uo`, `u3`, `u=5`

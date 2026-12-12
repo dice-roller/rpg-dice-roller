@@ -1,7 +1,12 @@
 import type { ReRollNode } from "../../ast/nodes.js";
 import type { EvaluationDrawRequest } from "../../evaluator/EvaluationDrawRequest.js";
-import { withFlags, withValue } from "../../results/die-result.js";
+import {
+  withFlags,
+  withMatchingSet,
+  withValue,
+} from "../../results/die-result.js";
 import type { ScoredItem } from "../../results/types.js";
+import { matchingGenerations } from "./matching-generations.js";
 import { matchesComparePoint } from "../compare-point.js";
 import type { ModifierHandler, ModifierInput } from "../types.js";
 import {
@@ -21,8 +26,11 @@ import {
  * budget is spent, a match with no replacement remains terminal; partially generated branches keep
  * their terminal descendants and omit unrolled siblings.
  *
- * @throws {EvaluationError} the pool die or `rollDie` is missing, or the die can only roll one value,
- *   even if no roll matches
+ * With `#size` or `#`, replace complete sets atomically using `rollBatch`. Only new
+ * children participate in the next generation. Each inherits the triggering membership.
+ *
+ * @throws {EvaluationError} the pool die or required draw callback is missing, or a
+ *   non-empty pool's die can only roll one value
  */
 export const reRollHandler: ModifierHandler<ReRollNode> = {
   name: "re-roll",
@@ -33,12 +41,63 @@ export const reRollHandler: ModifierHandler<ReRollNode> = {
     input: ModifierInput<ReRollNode>,
   ): Generator<EvaluationDrawRequest, T[], number> {
     const { modifier, ctx } = input;
-    const { rollDie } = repeatableDie(input, "re-roll", items.length > 0);
-    const comparePoint = comparePointOrDefault(input, "min");
     const flag = modifier.once ? "re-roll-once" : "re-roll";
     const iterations = resolveIterationBudget(modifier, ctx.limits);
     const amount = modifier.amount ?? 1;
 
+    function replace<U extends ScoredItem>(
+      parent: U,
+      extra: ScoredItem & { readonly initialValue?: number },
+    ): U {
+      const replacement =
+        amount === 1
+          ? withValue(parent, extra.value)
+          : {
+              ...extra,
+              ...parent,
+              value: extra.value,
+              initialValue: extra.initialValue,
+              calculationValue: extra.calculationValue,
+            };
+
+      return withFlags(replacement, flag);
+    }
+
+    if (modifier.matchSize !== undefined) {
+      const roots = yield* matchingGenerations(
+        items,
+        input,
+        modifier.matchSize,
+        iterations,
+        (parent, children, _root, membership) => {
+          const item = membership
+            ? withMatchingSet(parent.item, membership)
+            : parent.item;
+          // Reuse the slot for a single replacement so deep chains retain only
+          // the latest result and its membership history.
+          if (amount === 1) {
+            parent.item = replace(item, children[0].item);
+            return [parent];
+          }
+          for (const child of children) {
+            child.item = replace(item, child.item);
+          }
+          parent.children = children;
+          return children;
+        },
+      );
+      const terminal: T[] = [];
+      const stack = roots.reverse();
+      while (stack.length) {
+        const { item, children } = stack.pop()!;
+        if (!children.length) terminal.push(item);
+        for (let i = children.length - 1; i >= 0; i--) stack.push(children[i]);
+      }
+      return terminal;
+    }
+
+    const { rollDie } = repeatableDie(input, "re-roll", items.length > 0);
+    const comparePoint = comparePointOrDefault(input, "min");
     const output: T[] = [];
 
     for (const item of items) {
@@ -93,19 +152,8 @@ export const reRollHandler: ModifierHandler<ReRollNode> = {
         }
 
         frame.childIndex++;
-        const replacement =
-          amount === 1
-            ? withValue(frame.item, extra.value)
-            : {
-                ...extra,
-                ...frame.item,
-                value: extra.value,
-                initialValue: extra.initialValue,
-                calculationValue: extra.calculationValue,
-              };
-
         stack.push({
-          item: withFlags(replacement, flag),
+          item: replace(frame.item, extra),
           remaining: frame.remaining - 1,
           initialized: false,
           childIndex: 0,

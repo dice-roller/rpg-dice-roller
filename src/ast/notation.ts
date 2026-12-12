@@ -60,7 +60,7 @@ export function modifierToNotation(modifier: ModifierNode): string {
     case "keep":
       return `k${modifier.end}${modifierQuantity(modifier.qty)}`;
     case "re-roll":
-      return `r${modifier.once ? "o" : (modifier.limit ?? "")}${modifier.amount !== undefined ? `:${modifier.amount}` : ""}${comparePoint(modifier.comparePoint)}`;
+      return `r${modifier.once ? "o" : (modifier.limit ?? "")}${modifier.amount !== undefined ? `:${modifier.amount}` : ""}${comparePoint(modifier.comparePoint)}${writeMatchSize(modifier.matchSize)}`;
     case "unique":
       return `u${modifier.once ? "o" : (modifier.limit ?? "")}${comparePoint(modifier.comparePoint)}`;
     case "critical-success":

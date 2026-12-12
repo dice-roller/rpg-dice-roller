@@ -1,25 +1,18 @@
 import type { ExplodeNode, MatchSize } from "../../ast/nodes.js";
-import {
-  normalizeModifierAmount,
-  validateMatchSize,
-} from "../../ast/validation.js";
-import { EvaluationError } from "../../errors/EvaluationError.js";
 import type { EvaluationDrawRequest } from "../../evaluator/EvaluationDrawRequest.js";
 import {
   withFlags,
   withMatchingSet,
-  withoutMatchingSetsForModifier,
   withValue,
 } from "../../results/die-result.js";
 import type { ResultFlag } from "../../results/flags.js";
 import type { ScoredItem } from "../../results/types.js";
 import { matchesComparePoint } from "../compare-point.js";
-import { findMatchingSets } from "../matching-sets.js";
+import { matchingGenerations } from "./matching-generations.js";
 import type { ModifierHandler, ModifierInput } from "../types.js";
 import {
   comparePointOrDefault,
   repeatableDie,
-  repeatablePoolDie,
   resolveIterationBudget,
 } from "./utils.js";
 
@@ -156,12 +149,6 @@ export const explodeHandler: ModifierHandler<ExplodeNode> = {
   },
 };
 
-interface Explosion<T extends ScoredItem> {
-  item: T;
-  rootIndex: number;
-  children: Explosion<T>[];
-}
-
 function* explodeMatchingSets<T extends ScoredItem>(
   items: readonly T[],
   input: ModifierInput<ExplodeNode>,
@@ -169,88 +156,31 @@ function* explodeMatchingSets<T extends ScoredItem>(
   iterations: number,
   flags: ResultFlag[],
 ): Generator<EvaluationDrawRequest, T[], number> {
-  validateMatchSize(matchSize);
-  const { modifier, modifierIndex, rollBatch, ctx } = input;
-  const amount = normalizeModifierAmount(modifier.amount) ?? 1;
-
-  if (!rollBatch) {
-    throw new EvaluationError(
-      `The "${modifier.name}" modifier can only be used on a dice pool`,
-    );
-  }
-  repeatablePoolDie(input, "explode", items.length > 0);
-
-  const comparePoint = comparePointOrDefault(input, "max");
-  // A batch must fit both the pool's budget and a JavaScript array.
-  const maxBatchSize = Math.min(ctx.limits.maxGeneratedRolls, 0xffff_ffff);
-  const createEntry = (item: T, rootIndex: number): Explosion<T> => ({
-    item:
-      modifierIndex === undefined
-        ? item
-        : withoutMatchingSetsForModifier(item, modifierIndex),
-    rootIndex,
-    children: [],
-  });
-  const roots = items.map(createEntry);
-
-  let generation = roots;
-  let setIndex = 0;
-  for (let depth = 0; depth < iterations && generation.length > 0; depth++) {
-    const sets = findMatchingSets(
-      generation.map(({ item }) => item),
-      matchSize,
-      comparePoint,
-    );
-    const nextGeneration: Explosion<T>[] = [];
-
-    for (const set of sets) {
-      const batchSize = set.length * amount;
-      if (batchSize > maxBatchSize) {
-        continue;
+  const { modifier } = input;
+  const roots = yield* matchingGenerations(
+    items,
+    input,
+    matchSize,
+    iterations,
+    (parent, children, root, membership) => {
+      if (!modifier.compound) {
+        parent.item = withFlags(parent.item, ...flags);
       }
-
-      const batch = yield* rollBatch(batchSize);
-      if (!batch) {
-        continue;
+      if (membership) {
+        const result = modifier.compound ? root : parent;
+        result.item = withMatchingSet(result.item, membership);
       }
-
-      const value = generation[set[0]].item.value;
-      let childIndex = 0;
-      for (const index of set) {
-        const parent = generation[index];
-        const root = roots[parent.rootIndex];
-        if (!modifier.compound) {
-          parent.item = withFlags(parent.item, ...flags);
-        }
-        if (modifierIndex !== undefined) {
-          // For compound results, record root participation in generation order.
-          const result = modifier.compound ? root : parent;
-          result.item = withMatchingSet(result.item, {
-            modifierIndex,
-            setIndex,
-            value,
-          });
-        }
-
-        for (let i = 0; i < amount; i++) {
-          const child = createEntry(
-            batch[childIndex++] as ScoredItem as T,
-            parent.rootIndex,
-          );
-          if (modifier.compound) {
-            for (const membership of child.item.matchingSets ?? []) {
-              root.item = withMatchingSet(root.item, membership);
-            }
+      if (modifier.compound) {
+        for (const child of children) {
+          for (const match of child.item.matchingSets ?? []) {
+            root.item = withMatchingSet(root.item, match);
           }
-          parent.children.push(child);
-          nextGeneration.push(child);
         }
       }
-      setIndex++;
-    }
-
-    generation = nextGeneration;
-  }
+      parent.children = children;
+      return children;
+    },
+  );
 
   const output: T[] = [];
   for (const root of roots) {

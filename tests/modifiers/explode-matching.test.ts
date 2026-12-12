@@ -613,3 +613,12 @@ test("a driver error during an admitted matching batch propagates", () => {
   expect(thrown).toHaveProperty("cause", cause);
   expect(count).toBe(4);
 });
+
+test("matching explosions keep raw faces and independent children across interleaved sets", () => {
+  const result = run("4d6!p2>=4#2", [6, 4, 6, 4, 5, 5, 5, 5, 1, 2, 3, 4]);
+  expect(result.rolls.map((r) => r.value)).toEqual([
+    6, 4, 0, 4, 4, 2, 6, 4, 1, 4, 4, 3,
+  ]);
+  expect(result.rolls[1].matchingSets).toEqual([membership(2, 5)]);
+  expect(result.rolls[4].matchingSets).toEqual([membership(3, 5)]);
+});
