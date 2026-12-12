@@ -337,10 +337,12 @@ export interface ReRollNode {
   readonly name: "re-roll";
   readonly once: boolean;
   readonly comparePoint?: ComparePoint;
-  /** Maximum additional re-rolls per die; omitted limits use the context cap. */
+  /** Maximum additional generations per die, or across the pool with matching. */
   readonly limit?: number;
   /** Number of replacement dice generated for each matching roll; omitted amounts use 1. */
   readonly amount?: number;
+  /** Require complete equal-valued sets in each generation. Bare `#` uses "any". */
+  readonly matchSize?: MatchSize;
 }
 
 /** `u`, `uo` and numeric uniqueness limits. */
