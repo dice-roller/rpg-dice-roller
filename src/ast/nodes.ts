@@ -278,7 +278,7 @@ export interface TargetRule {
   readonly kind: "success" | "failure";
   /** The comparison applied to each item's current value. */
   readonly comparePoint: ComparePoint;
-  /** The score magnitude per claimed item, a whole number from 1 to 10. Defaults to 1. */
+  /** The score magnitude per claimed item, a positive safe integer. Defaults to 1. */
   readonly amount?: number;
   /**
    * If supplied, claim only complete sets of equal-valued items with `useInTotal: true`.

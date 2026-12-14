@@ -119,7 +119,7 @@ export class TextPresenter extends TreePresenter<string> {
     this.expandInlineRolls = options.expandInlineRolls ?? false;
   }
 
-  /** The symbols for the flags, e.g. `["explode", "drop"]` -> `!d`. */
+  /** Formats flag symbols, using `symbol:count` for target amounts above 10. */
   protected flags(
     flags: readonly ResultFlag[],
     calculationValue: number,
@@ -129,7 +129,10 @@ export class TextPresenter extends TreePresenter<string> {
         const count = ["target-success", "target-failure"].includes(flag)
           ? Math.abs(calculationValue)
           : 1;
-        return this.flagSymbols[flag].repeat(count);
+        const symbol = this.flagSymbols[flag];
+        if (symbol === "") return "";
+
+        return count <= 10 ? symbol.repeat(count) : `${symbol}:${count}`;
       })
       .join("");
   }

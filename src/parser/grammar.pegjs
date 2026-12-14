@@ -358,12 +358,12 @@ TargetAmount
 TargetAmountValue
   = value:UnsignedDecimalToken {
     const amount = Number(value);
-    if (!/^[0-9]+$/.test(value) || !Number.isInteger(amount) || amount < 1 || amount > 10) {
-      error("Target amount must be an integer between 1 and 10");
+    if (!/^[0-9]+$/.test(value) || !isPositiveSafeInteger(amount)) {
+      error("Target amount must be a positive safe integer");
     }
     return amount;
   }
-  / .? { expected("a target amount between 1 and 10 after ':'"); }
+  / .? { expected("a positive safe integer target amount after ':'"); }
 
 // Read a numeric suffix when present. Arithmetic operators remain outside the suffix.
 MatchSize

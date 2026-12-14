@@ -270,14 +270,35 @@ describe("modifiers", () => {
     });
   });
 
-  test.each(["d10>=8:1", "d10>=8:10", "d10>=8"])(
-    "accepts target amounts in %s",
-    (notation) => expect(() => parser.parse(notation)).not.toThrow(),
-  );
+  test.each([
+    "d10>=8:1",
+    "d10>=8:10",
+    "d10>=8:11",
+    "d10>=8:9007199254740991",
+    "d10>=8f=1:9007199254740991",
+    "d10>=8:011",
+    "d10>=8",
+  ])("accepts target amounts in %s", (notation) => {
+    expect(() => parser.parse(notation)).not.toThrow();
+  });
+
+  test("preserves large target amounts in the AST", () => {
+    expect(modifiersOf("d10>=8:11f=1:9007199254740991")).toEqual([
+      createTarget([
+        { kind: "success", comparePoint: cp(">=", 8), amount: 11 },
+        {
+          kind: "failure",
+          comparePoint: cp("=", 1),
+          amount: Number.MAX_SAFE_INTEGER,
+        },
+      ]),
+    ]);
+  });
 
   test.each([
     "d10>=8:0",
-    "d10>=8:11",
+    "d10>=8:9007199254740992",
+    "d10>=8f=1:9007199254740992",
     "d10>=8:-1",
     "d10>=8:1.5",
     "d10>=8:",

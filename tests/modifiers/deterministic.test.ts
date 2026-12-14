@@ -355,7 +355,26 @@ describe("target", () => {
     expect(result.value).toBe(-1);
   });
 
-  test.each([0, -1, 1.5, 11, NaN, Infinity, null, "2"])(
+  test("scores large success and failure amounts without extra dice", () => {
+    const result = evaluatePool("2d10>=8:1000000f=1:11", {
+      rolls: [10, 1],
+    });
+    expect(result.rolls.map(({ calculationValue }) => calculationValue)).toEqual(
+      [1000000, -11],
+    );
+    expect(result.value).toBe(999989);
+  });
+
+  test.each([
+    0,
+    -1,
+    1.5,
+    Number.MAX_SAFE_INTEGER + 1,
+    NaN,
+    Infinity,
+    null,
+    "2",
+  ])(
     "rejects invalid supplied target amount %s even with a custom handler",
     (amount) => {
       const node = parser.parse("d6>4");

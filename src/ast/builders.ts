@@ -89,6 +89,7 @@ import type {
   UnaryNode,
   UniqueNode,
 } from "./nodes.js";
+import { isPositiveSafeInteger } from "./validation.js";
 
 /** A number or an expression node. */
 export type ExpressionInput = number | ExpressionNode;
@@ -315,7 +316,7 @@ export function explodeMatchingBatch(
 
 /**
  * Builds a target block beginning with a success rule. Later rules claim items first.
- * Amounts are 1–10 per claimed item and default to 1. For example, a rule with
+ * Amounts are positive safe integers per claimed item and default to 1. For example, a rule with
  * `amount: 2, matchSize: 2` scores two per item in a complete pair of included items.
  * In `5d10>=6=10:2#=10:3#3`, the last rule claims complete triples first.
  * If all five dice roll 10, the two remaining dice form one set under the bare `#` rule.
@@ -355,10 +356,10 @@ export function target(
 
     if (
       rule.amount !== undefined &&
-      (!Number.isInteger(rule.amount) || rule.amount < 1 || rule.amount > 10)
+      !isPositiveSafeInteger(rule.amount)
     ) {
       throw new ValidationError(
-        "A target amount must be an integer between 1 and 10",
+        "A target amount must be a positive safe integer",
       );
     }
 

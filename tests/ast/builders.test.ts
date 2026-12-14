@@ -346,7 +346,7 @@ describe("defaults and options", () => {
     expect(parser.parse(nodeToNotation(node))).toEqual(node);
   });
 
-  test.each([0, 11, -1, 1.5, NaN, Infinity])(
+  test.each([0, Number.MAX_SAFE_INTEGER + 1, -1, 1.5, NaN, Infinity])(
     "target rejects amount %s",
     (amount) => {
       expect(() =>
@@ -355,12 +355,17 @@ describe("defaults and options", () => {
     },
   );
 
-  test.each([1, 10])("target accepts amount %s", (amount) => {
-    expect(
-      target([{ kind: "success", comparePoint: compare("=", 1), amount }])
-        .rules[0].amount,
-    ).toBe(amount);
-  });
+  test.each([1, 10, 11, Number.MAX_SAFE_INTEGER])(
+    "target accepts amount %s",
+    (amount) => {
+      expect(
+        target([
+          { kind: "success", comparePoint: compare("=", 1), amount },
+          { kind: "failure", comparePoint: compare("=", 2), amount },
+        ]).rules.map((rule) => rule.amount),
+      ).toEqual([amount, amount]);
+    },
+  );
 
   test("target validates the structure of a rule block", () => {
     expect(() => target([])).toThrow(ValidationError);
