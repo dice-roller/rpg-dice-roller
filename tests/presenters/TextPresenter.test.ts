@@ -737,12 +737,10 @@ describe("options", () => {
     expect(rollWith("2d10>=8:11f=1:11", [10, 1]).toString()).toBe(
       "2d10>=8:11f=1:11: [10*:11, 1_:11] = 0",
     );
-    expect(
-      rollWith("2d10>=8:9007199254740991f=1:9007199254740991", [
-        10, 1,
-      ]).toString(),
-    ).toBe(
-      "2d10>=8:9007199254740991f=1:9007199254740991: [10*:9007199254740991, 1_:9007199254740991] = 0",
+    const amount = Number.MAX_SAFE_INTEGER;
+    const notation = `2d10>=8:${amount}f=1:${amount}`;
+    expect(rollWith(notation, [10, 1]).toString()).toBe(
+      `${notation}: [10*:${amount}, 1_:${amount}] = 0`,
     );
     expect(rollWith("{d10,d10}>=8:11f=1:12", [10, 1]).toString()).toBe(
       "{d10,d10}>=8:11f=1:12: {([10])*:11, ([1])_:12} = -1",

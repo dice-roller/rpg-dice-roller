@@ -1,5 +1,8 @@
 import type { TargetNode } from "../../ast/nodes.js";
-import { isPositiveSafeInteger, validateMatchSize } from "../../ast/validation.js";
+import {
+  isPositiveSafeInteger,
+  validateMatchSize,
+} from "../../ast/validation.js";
 import { ValidationError } from "../../errors/ValidationError.js";
 import {
   withFlags,
