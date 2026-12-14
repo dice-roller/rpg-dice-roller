@@ -1058,6 +1058,12 @@ describe("invalid data", () => {
       "result.node.modifiers.0.rules.0.amount",
       0,
     ],
+    [
+      "an unsafe target amount",
+      "d10>=1:2",
+      "result.node.modifiers.0.rules.0.amount",
+      Number.MAX_SAFE_INTEGER + 1,
+    ],
     ["a zero explode amount", "d6!", "result.node.modifiers.0.amount", 0],
     [
       "a fractional re-roll amount",

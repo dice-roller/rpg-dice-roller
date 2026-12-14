@@ -828,12 +828,7 @@ function modifier(value: unknown, path: string): void {
         oneOf(rule.kind, ["success", "failure"] as const, `${rulePath}.kind`);
         comparePoint(rule.comparePoint, `${rulePath}.comparePoint`);
 
-        if (rule.amount !== undefined) {
-          const amount = finite(rule.amount, `${rulePath}.amount`);
-          if (!Number.isInteger(amount) || amount < 1 || amount > 10) {
-            fail(`${rulePath}.amount`, "expected an integer between 1 and 10");
-          }
-        }
+        optional(rule.amount, `${rulePath}.amount`, positiveSafeInteger);
         optional(rule.matchSize, `${rulePath}.matchSize`, matchSize);
       });
       break;

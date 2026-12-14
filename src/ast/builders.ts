@@ -354,10 +354,7 @@ export function target(
       );
     }
 
-    if (
-      rule.amount !== undefined &&
-      !isPositiveSafeInteger(rule.amount)
-    ) {
+    if (rule.amount !== undefined && !isPositiveSafeInteger(rule.amount)) {
       throw new ValidationError(
         "A target amount must be a positive safe integer",
       );

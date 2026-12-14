@@ -125,7 +125,9 @@ export const targetHandler: ModifierHandler<TargetNode> = {
 export function validateTargetRules(modifier: TargetNode): void {
   for (const { amount, matchSize } of modifier.rules) {
     if (amount !== undefined && !isPositiveSafeInteger(amount)) {
-      throw new ValidationError("A target amount must be a positive safe integer");
+      throw new ValidationError(
+        "A target amount must be a positive safe integer",
+      );
     }
     if (matchSize !== undefined) {
       validateMatchSize(matchSize);

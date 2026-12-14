@@ -359,9 +359,9 @@ describe("target", () => {
     const result = evaluatePool("2d10>=8:1000000f=1:11", {
       rolls: [10, 1],
     });
-    expect(result.rolls.map(({ calculationValue }) => calculationValue)).toEqual(
-      [1000000, -11],
-    );
+    expect(result.rolls.map(({ calculationValue }) => calculationValue)).toEqual([
+      1000000, -11,
+    ]);
     expect(result.value).toBe(999989);
   });
 
