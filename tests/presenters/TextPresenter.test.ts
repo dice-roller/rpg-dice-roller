@@ -730,6 +730,37 @@ describe("options", () => {
     );
   });
 
+  test("target flags repeat up to 10 and then use a compact count", () => {
+    expect(rollWith("2d10>=8:10f=1:10", [10, 1]).toString()).toBe(
+      "2d10>=8:10f=1:10: [10**********, 1__________] = 0",
+    );
+    expect(rollWith("2d10>=8:11f=1:11", [10, 1]).toString()).toBe(
+      "2d10>=8:11f=1:11: [10*:11, 1_:11] = 0",
+    );
+    const amount = Number.MAX_SAFE_INTEGER;
+    const notation = `2d10>=8:${amount}f=1:${amount}`;
+    expect(rollWith(notation, [10, 1]).toString()).toBe(
+      `${notation}: [10*:${amount}, 1_:${amount}] = 0`,
+    );
+    expect(rollWith("{d10,d10}>=8:11f=1:12", [10, 1]).toString()).toBe(
+      "{d10,d10}>=8:11f=1:12: {([10])*:11, ([1])_:12} = -1",
+    );
+  });
+
+  test("compact target flags respect custom and suppressed symbols", () => {
+    const roll = rollWith("2d10>=8:11f=1:12cs=10cf=1", [10, 1]);
+    expect(
+      new TextPresenter({
+        flagSymbols: { "target-success": "ok", "target-failure": "no" },
+      }).present(roll),
+    ).toBe("2d10>=8:11f=1:12cs=10cf=1: [10ok:11cs, 1no:12cf] = -1");
+    expect(
+      new TextPresenter({
+        flagSymbols: { "target-success": "", "target-failure": "" },
+      }).present(roll),
+    ).toBe("2d10>=8:11f=1:12cs=10cf=1: [10cs, 1cf] = -1");
+  });
+
   test("flag symbols can be overridden", () => {
     const presenter = new TextPresenter({
       flagSymbols: { drop: "x", explode: "*" },

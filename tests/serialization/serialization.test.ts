@@ -387,7 +387,7 @@ describe("rolls round-trip", () => {
   test.each(EXPORT_FORMATS)(
     "weighted targets round-trip through %s",
     (format) => {
-      const original = new Roll("4d10>=5:2f=1:10>=10:3k2", seeded());
+      const original = new Roll("4d10>=5:2f=1:100>=10:30k2", seeded());
       const imported = Roll.import(original.export(format as "json"));
       expect(imported.result).toEqual(original.result);
       expect(imported.toString()).toBe(original.toString());
@@ -1057,6 +1057,12 @@ describe("invalid data", () => {
       "d10>=1:2",
       "result.node.modifiers.0.rules.0.amount",
       0,
+    ],
+    [
+      "an unsafe target amount",
+      "d10>=1:2",
+      "result.node.modifiers.0.rules.0.amount",
+      Number.MAX_SAFE_INTEGER + 1,
     ],
     ["a zero explode amount", "d6!", "result.node.modifiers.0.amount", 0],
     [

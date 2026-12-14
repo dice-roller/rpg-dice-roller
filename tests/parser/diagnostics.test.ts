@@ -112,12 +112,12 @@ const diagnostics: Diagnostic[] = [
   ...["", "x"].map((value) => ({
     notation: `d6=4:${value}`,
     offset: 5,
-    expected: "a target amount between 1 and 10 after ':'",
+    expected: "a positive safe integer target amount after ':'",
   })),
-  ...["0", "11", "1.0", "2.5"].map((value) => ({
+  ...["0", "9007199254740992", "1.0", "2.5"].map((value) => ({
     notation: `d6=4:${value}`,
     offset: 5,
-    message: "Target amount must be an integer between 1 and 10",
+    message: "Target amount must be a positive safe integer",
   })),
 ];
 

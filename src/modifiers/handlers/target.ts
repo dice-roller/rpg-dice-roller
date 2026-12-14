@@ -1,5 +1,8 @@
 import type { TargetNode } from "../../ast/nodes.js";
-import { validateMatchSize } from "../../ast/validation.js";
+import {
+  isPositiveSafeInteger,
+  validateMatchSize,
+} from "../../ast/validation.js";
 import { ValidationError } from "../../errors/ValidationError.js";
 import {
   withFlags,
@@ -124,12 +127,9 @@ export const targetHandler: ModifierHandler<TargetNode> = {
 /** Reject invalid rule options even on target nodes supplied directly by callers. */
 export function validateTargetRules(modifier: TargetNode): void {
   for (const { amount, matchSize } of modifier.rules) {
-    if (
-      amount !== undefined &&
-      (!Number.isInteger(amount) || amount < 1 || amount > 10)
-    ) {
+    if (amount !== undefined && !isPositiveSafeInteger(amount)) {
       throw new ValidationError(
-        "A target amount must be an integer between 1 and 10",
+        "A target amount must be a positive safe integer",
       );
     }
     if (matchSize !== undefined) {
